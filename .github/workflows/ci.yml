@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # hatch-vcs derives the version from git tags. A shallow clone has no
-          # tags, so the build would produce 0.1.dev... or 0.0.0 instead of the
+          # tags, so the build would produce 0.1.devN+g<sha> instead of the
           # real version. fetch-depth: 0 fetches full history and all tags.
           fetch-depth: 0
           persist-credentials: false

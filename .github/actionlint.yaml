@@ -1,0 +1,5 @@
+# Custom runner labels used by .gitea/workflows (actionlint only knows
+# GitHub-hosted labels by default).
+self-hosted-runner:
+  labels:
+    - vm
