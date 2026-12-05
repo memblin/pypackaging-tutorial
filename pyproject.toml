@@ -1,48 +1,8 @@
-[build-system]
-requires = ["hatchling>=1.27", "hatch-vcs"]
-build-backend = "hatchling.build"
-
-[project]
-name = "tkc-packdemo"
-dynamic = ["version"]
-description = "Reference project for an opinionated uv + hatchling packaging setup"
-readme = "README.md"
-requires-python = ">=3.11"
-license = "Apache-2.0"
-license-files = ["LICENSE"]
-authors = [{ name = "Chris Row", email = "1418370+memblin@users.noreply.github.com" }]
-keywords = ["packaging", "uv", "hatchling", "tutorial"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
-    "Typing :: Typed",
-]
-dependencies = []
-
-[project.optional-dependencies]
-# Extras ship in the wheel metadata; users opt in with tkc-packdemo[color].
-# Present to contrast with [dependency-groups], which never ship.
-color = [
-    "rich>=15.0.0",
-]
-
-[project.scripts]
-packdemo = "tkc_packdemo.cli:main"
-
-[project.entry-points."tkc_packdemo.formatters"]
-plain = "tkc_packdemo.formatters:plain"
-json = "tkc_packdemo.formatters:json"
-
-[project.urls]
-# GHE_HOST is a placeholder; see CONTRIBUTING.md "Before the first push"
-Homepage = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Source = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Issues = "https://GHE_HOST/memblin/pypackaging-tutorial/issues"
+# Virtual workspace root: no [build-system] and no [project], so the root is
+# never built or installed. It holds the member list, the shared dependency
+# groups and the tool config for every member. One uv.lock covers them all.
+[tool.uv.workspace]
+members = ["packages/*"]
 
 [dependency-groups]
 dev = [
@@ -58,35 +18,23 @@ docs = [
     "zensical>=0.1.5",
 ]
 
-[tool.hatch.version]
-source = "vcs"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "src/tkc_packdemo/_version.py"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/tkc_packdemo"]
-
 [tool.ruff]
 line-length = 88
-exclude = ["src/tkc_packdemo/_version.py"]  # generated
+src = ["packages/*/src"]  # first-party imports for isort
+exclude = ["packages/*/src/*/_version.py"]  # generated
 force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "PLC", "PLE", "PLR", "PLW"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004"]
+"packages/*/tests/**" = ["PLR2004"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["packages/*/src", "packages/*/tests"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["packages/*/tests"]
+# importlib mode: two tests/ dirs without __init__.py must not collide.
 addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
-
-[tool.uv]
-# Rebuild the editable install when the commit or tags change, so the
-# hatch-vcs version in metadata and _version.py stay in sync with git.
-cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]

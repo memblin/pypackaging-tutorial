@@ -9,7 +9,7 @@ from importlib import resources
 @functools.cache
 def load_units() -> dict[str, int]:
     """Return unit suffix -> seconds, read from the packaged ``units.json``."""
-    data = resources.files("tkc_packdemo").joinpath("data/units.json")
+    data = resources.files("tkc_packdemo_core").joinpath("data/units.json")
     units: dict[str, int] = json.loads(data.read_text(encoding="utf-8"))
     return units
 

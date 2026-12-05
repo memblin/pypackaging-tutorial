@@ -2,14 +2,14 @@ import importlib.metadata
 
 import pytest
 
-from tkc_packdemo.cli import main
+from tkc_packdemo_cli.cli import main
 
 
 def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    expected = f"packdemo {importlib.metadata.version('tkc-packdemo')}\n"
+    expected = f"packdemo {importlib.metadata.version('tkc-packdemo-cli')}\n"
     assert capsys.readouterr().out == expected
 
 

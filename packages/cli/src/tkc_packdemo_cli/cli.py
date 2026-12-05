@@ -3,9 +3,9 @@
 import argparse
 from collections.abc import Callable, Sequence
 
-from tkc_packdemo import __version__
-from tkc_packdemo.core import parse_duration
-from tkc_packdemo.formatters import load_formatters
+from tkc_packdemo_cli import __version__
+from tkc_packdemo_core.core import parse_duration
+from tkc_packdemo_core.formatters import load_formatters
 
 _print: Callable[..., None]
 try:  # optional: installed via the `color` extra

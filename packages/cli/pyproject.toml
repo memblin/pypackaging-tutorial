@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.27", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tkc-packdemo-cli"
+dynamic = ["version"]
+description = "The packdemo command-line tool (workspace member)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Chris Row", email = "1418370+memblin@users.noreply.github.com" }]
+keywords = ["packaging", "uv", "hatchling", "tutorial"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
+]
+# A lower bound only: hatchling cannot pin this to the tag-derived version.
+# Both members release together from one tag, so bump it when cli needs
+# something new from core.
+dependencies = [
+    "tkc-packdemo-core>=0.1.0",
+]
+
+[project.optional-dependencies]
+# Extras ship in the wheel metadata; users opt in with tkc-packdemo-cli[color].
+# Present to contrast with [dependency-groups], which never ship.
+color = [
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+packdemo = "tkc_packdemo_cli.cli:main"
+
+[project.urls]
+# GHE_HOST is a placeholder; see CONTRIBUTING.md "Before the first push"
+Homepage = "https://GHE_HOST/memblin/pypackaging-tutorial"
+Source = "https://GHE_HOST/memblin/pypackaging-tutorial"
+Issues = "https://GHE_HOST/memblin/pypackaging-tutorial/issues"
+
+[tool.uv.sources]
+# Resolve core from this workspace (editable), not from an index.
+tkc-packdemo-core = { workspace = true }
+
+[tool.hatch.version]
+source = "vcs"
+# The git repo is two levels up; every member reads the same tags.
+raw-options = { root = "../.." }
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/tkc_packdemo_cli/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tkc_packdemo_cli"]
+
+[tool.uv]
+# Rebuild the editable install when the commit or tags change, so the
+# hatch-vcs version in metadata and _version.py stay in sync with git.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
