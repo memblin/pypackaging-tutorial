@@ -227,14 +227,15 @@ $ export UV_INDEX_INTERNAL_USERNAME=... UV_INDEX_INTERNAL_PASSWORD=...
 
 Gotchas:
 
-- **Versions are immutable.** Re-uploading a version is rejected; PyPI never
-  reuses a filename, even after deletion. Tag a new version.
-- **PyPI rejects local versions.** PEP 440: public indexes "MUST NOT allow" them.
-  Publish from tags only; the release workflow triggers on `v*`.
-<!-- TODO Task 13: index behavior with dev/local versions -->
-
-<!-- TODO Task 13: link exercises.md#12-publish-and-consume once the heading exists -->
-Run the loop end to end in [exercise 12](exercises.md).
+- **Versions are immutable.** Re-uploading a version is rejected (`409 Conflict ...
+  File already exists`); PyPI never reuses a filename, even after deletion. Tag a new version.
+- **Only PyPI-style indexes reject local versions.** PEP 440: public indexes "MUST
+  NOT allow" them. The private test index in
+  [exercise 12](exercises.md#12-publish-and-consume) accepted both
+  `0.1.1.dev1+g<sha>` and a dirty `.d<date>` build. Tags-only publishing is your
+  policy: the release workflow's `v*` trigger.
+- **Dev uploads don't reach users by default.** `uv add` from that index still
+  picked `0.1.0`: installers skip pre-releases (`.devN`) unless asked (PEP 440).
 
 ### Trusted publishing
 
