@@ -4,10 +4,10 @@ One frontend (uv), one backend (hatchling), the version from the git tag
 (hatch-vcs), src layout, all config in `pyproject.toml`, `uv.lock` committed.
 Each piece implements a standard: `uv build` is a
 [PEP 517](https://peps.python.org/pep-0517/) frontend (like `python -m build`),
-hatchling is the backend named in the [PEP 518](https://peps.python.org/pep-0518/)
-`[build-system]` table, and metadata is the
-[PEP 621](https://peps.python.org/pep-0621/) `[project]` table. Swap a tool for
-another that implements the same standard and the rest holds.
+hatchling the backend named in the [PEP 518](https://peps.python.org/pep-0518/)
+`[build-system]` table, metadata the
+[PEP 621](https://peps.python.org/pep-0621/) `[project]` table. Any tool
+implementing the same standard can swap in.
 
 ## Why hatchling and not `uv_build`
 
@@ -18,6 +18,10 @@ hook, so it can't take the version from git. Hatchling has plugins; hatch-vcs is
 one. See [`contrast/uv-build-static`](layouts.md#contrastuv-build-static).
 
 ## Build it from zero
+
+Steps 1–6 build a bare scaffold in a scratch directory. It has no `LICENSE`,
+extras, or data; step 5 shows this repo's wheel. To follow with the full code,
+`git clone` this repo and run steps 4–6 there.
 
 **1. Scaffold.** `--build-backend` implies `--package` (src layout, a console script).
 
@@ -44,9 +48,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 ```
 
-Check two values. `requires-python` comes from the interpreter uv found, not a
-support decision; set the oldest Python CI tests (`>=3.11` here). `authors` comes
-from `git config` and becomes public metadata.
+Fix three values. `requires-python` comes from the interpreter uv finds on your
+machine (`>=3.13` here, `>=3.12` elsewhere); set the oldest Python CI tests
+(`>=3.11`). `authors` comes from `git config` and becomes public. Rename the
+script: `packdemo = "tkc_packdemo:main"`.
 
 **2. Make the version dynamic.**
 
@@ -63,9 +68,13 @@ source = "vcs"
 
 [tool.hatch.build.hooks.vcs]
 version-file = "src/tkc_packdemo/_version.py"
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 ```
 
-Gitignore `_version.py`: every build rewrites it.
+Gitignore `_version.py`; every build rewrites it.
+[`cache-keys`](#_versionpy-vs-importlibmetadataversion) keeps the installed version in step with git.
 
 **3. Dev tools** go in [PEP 735](https://peps.python.org/pep-0735/) dependency groups.
 
@@ -74,10 +83,11 @@ $ uv add --dev pytest pytest-cov ruff mypy
 $ uv add --group docs zensical
 ```
 
-**4. Write code, then tag and build.** hatch-vcs reads the nearest tag and
-strips the leading `v`.
+**4. Commit, tag, build.** A tag needs a commit; `uv init` made none.
+hatch-vcs reads the nearest tag and strips the `v`.
 
 ```console
+$ git add -A && git commit -m init
 $ git tag -a v0.1.0 -m v0.1.0
 $ rm -rf dist && uv build
 Building source distribution...
@@ -89,7 +99,7 @@ Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
 The wheel is built *from the sdist*, so a file missing from the sdist fails here,
 not on a user's machine.
 
-**5. Inspect.**
+**5. Inspect** (this repo's wheel; the scaffold's has six files).
 
 ```console
 $ unzip -l dist/*.whl
@@ -115,8 +125,7 @@ Checking dist/tkc_packdemo-0.1.0-py3-none-any.whl: PASSED
 Checking dist/tkc_packdemo-0.1.0.tar.gz: PASSED
 ```
 
-Fixed timestamps make the wheel reproducible. The `color` extra is in `METADATA`;
-the `dev` group isn't.
+Fixed timestamps make the wheel reproducible. `METADATA` has the `color` extra, not the `dev` group.
 
 **6. Commit, rebuild; dirty the tree, rebuild.**
 
@@ -150,6 +159,7 @@ reject. Only tags publish.
 |---|---|
 | `[build-system]` | PEP 518. What a frontend installs into an isolated env to build, and which PEP 517 backend to call. `hatchling>=1.27` emits core metadata 2.4 (PEP 639 license fields) by default. |
 | `[project]` | PEP 621 core metadata. `name` can never be dynamic; `version` is, via `dynamic = ["version"]`. |
+| `description`, `readme`, `authors`, `keywords`, `classifiers` | Index-page metadata. `readme` becomes the long description. Classifiers are searchable labels; installers ignore them. |
 | `license`, `license-files` | PEP 639: an SPDX expression plus the files to ship. Shows up as `License-Expression` and `dist-info/licenses/LICENSE`. No `License ::` classifiers. |
 | `requires-python` | Installers refuse the package on older Pythons. Set it to the oldest version CI tests. |
 | `dependencies = []` | Runtime deps, ranges not pins. Zero on purpose. |
@@ -161,7 +171,9 @@ reject. Only tags publish.
 | `[tool.hatch.version]` | `source = "vcs"`: hatch-vcs computes the version from git. |
 | `[tool.hatch.build.hooks.vcs]` | Writes `_version.py` at build/install time. |
 | `[tool.hatch.build.targets.wheel]` | `packages = ["src/tkc_packdemo"]`: explicit, so nothing ships by accident. The `src/` prefix is stripped in the wheel. |
-| `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]` | Tool config. `force-exclude` keeps ruff off the generated `_version.py` even when a file is passed explicitly. `--import-mode=importlib` stops pytest from putting `tests/` on `sys.path`. |
+| `[tool.ruff]` | `force-exclude` keeps ruff off the generated `_version.py` even when a file is passed explicitly. |
+| `[tool.ruff.lint]`, `[tool.ruff.lint.per-file-ignores]` | Rule selection; tests may use magic numbers (`PLR2004`). |
+| `[tool.mypy]`, `[tool.pytest.ini_options]` | `strict` type checking. `--import-mode=importlib` stops pytest from putting `tests/` on `sys.path`. |
 | `[tool.uv]` | `cache-keys`: see below. |
 
 ## Publishing
@@ -192,6 +204,9 @@ Consumer:
 $ uv add --index https://pkgs.example.com/simple/ tkc-packdemo
 $ PIP_INDEX_URL=https://pkgs.example.com/simple/ pip install tkc-packdemo
 ```
+
+`PIP_INDEX_URL` replaces PyPI, so that index must serve your dependencies too.
+`PIP_EXTRA_INDEX_URL` adds one, but pip [gives no index priority](https://pip.pypa.io/en/stable/cli/pip_install/): dependency confusion. uv's `explicit = true` avoids it.
 
 A named index keeps credentials out of `pyproject.toml`; uv reads
 `UV_INDEX_<NAME>_USERNAME` / `_PASSWORD`:
@@ -240,7 +255,7 @@ publish:
     - run: uv publish --trusted-publishing always
 ```
 
-`always` fails loudly without OIDC. `.github/workflows/release.yml` has the full job, commented out.
+`always` fails loudly without OIDC. `release.yml` has the job, commented out.
 
 ## Details that bite
 
@@ -251,10 +266,11 @@ publish:
 | Cost | generated file to gitignore and lint-exclude | metadata lookup at import |
 | Uninstalled code | works | raises `PackageNotFoundError` |
 
-We use the hook, and a test asserts the two agree. They can drift: an editable
-install's metadata is written at install time, `_version.py` by every build, and
-uv reinstalls the project only when its cache keys change (by default,
-`pyproject.toml`, not git). Remove `cache-keys`, sync, commit, `uv build`:
+We use the hook: a plain string, no lookup at import, works uninstalled. A test
+asserts the two agree. They can drift: editable metadata is written at install,
+`_version.py` at every build, and uv reinstalls only when cache keys change (by
+default `pyproject.toml`, not git). Remove `cache-keys`, commit, sync, commit
+again, `uv build`:
 
 ```console
 $ uv run python -c 'import importlib.metadata as m, tkc_packdemo as t; print(m.version("tkc-packdemo"), t.__version__)'
@@ -270,9 +286,8 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true 
 
 ### `uv.lock`
 
-Pins every package for every platform, for dev and CI. Never published: a
-library's users resolve its `dependencies` ranges. For a deployed app, the lock
-is the deployment. Commit it either way. The standard format is
+Pins every package for every platform. Never published: a library's users
+resolve its `dependencies` ranges. For a deployed app, the lock is the deployment. Commit it either way. The standard format is
 [PEP 751](https://peps.python.org/pep-0751/) `pylock.toml` (`uv export -o pylock.toml`).
 
 ### `uv sync --locked` and `uv run`
@@ -296,7 +311,7 @@ Wrong version, no error. Every job that builds sets `fetch-depth: 0`.
 
 ### Testing the built wheel
 
-Passing against `src/` proves nothing about the wheel. CI's `test-wheel` job:
+CI's `test-wheel` job tests the wheel, not `src/`:
 
 ```console
 $ rm -rf dist && uv build

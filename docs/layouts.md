@@ -19,6 +19,8 @@ $ git diff main..layout/flat
 
 ### `layout/flat`
 
+`git diff main..layout/flat`
+
 The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; three paths follow:
 
 <!-- TODO after Task 12: verify against branch -->
@@ -42,9 +44,8 @@ The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; three paths follo
 package, so tests pass even when the wheel is missing a file. With `src/`, the
 root has no importable package; code must be installed to import. PyPA's
 [src vs flat](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
-discussion documents the trade-off without picking a side: src "helps prevent
-accidental usage of the in-development copy of the code"; the cost is that
-nothing runs uninstalled. pytest's
+discussion picks no side: src "helps prevent accidental usage of the
+in-development copy of the code", at the cost that nothing runs uninstalled. pytest's
 [good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html)
 "strongly" suggest src. Exercise 7 in [Exercises](exercises.md) breaks a flat
 wheel and shows which test run notices.
@@ -52,6 +53,8 @@ wheel and shows which test run notices.
 ## Namespace packages
 
 ### `layout/namespace`
+
+`git diff main..layout/namespace`
 
 The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
 `src/tkc/__init__.py`. The distribution name stays `tkc-packdemo`.
@@ -86,8 +89,8 @@ A directory on `sys.path` with no `__init__.py` is a
 merges every `tkc/` it finds into one `tkc` namespace. So `tkc-packdemo`
 can ship `tkc/packdemo/` and another distribution can ship `tkc/otherdemo/`, and
 both import. If any one of them ships `tkc/__init__.py`, `tkc` becomes a regular
-package, the merge stops, and installers overwrite each other's copy of that file.
-The rule is: nobody owns the namespace directory. See PyPA's
+package, the merge stops, and installers overwrite each other's copy. Nobody owns
+the namespace directory. See PyPA's
 [namespace packages guide](https://packaging.python.org/en/latest/guides/packaging-namespace-packages/).
 
 Real-world example: Salt extensions are separately versioned packages imported as
@@ -100,6 +103,8 @@ Exercise 8 adds a second distribution into `tkc`.
 ## Workspaces
 
 ### `layout/workspace`
+
+`git diff main..layout/workspace`
 
 Two packages in one repo, one lock:
 
@@ -119,7 +124,7 @@ The root holds the workspace, the `dev` group, and tool config:
 members = ["packages/*"]
 ```
 
-Each member is a normal hatchling + hatch-vcs project. Two changes:
+Each member is a hatchling + hatch-vcs project. The `cli` member:
 
 <!-- TODO after Task 12: verify against branch -->
 ```toml
@@ -133,6 +138,12 @@ tkc-packdemo-core = { workspace = true }
 [tool.hatch.version]
 source = "vcs"
 raw-options = { root = "../.." }   # the git repo is two levels up
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/tkc_packdemo_cli/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tkc_packdemo_cli"]
 ```
 
 What to know:
@@ -142,7 +153,7 @@ What to know:
 | Shared lock | `uv lock` resolves all members together into one `uv.lock` ([uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/)). Members can't disagree on a dependency version. |
 | `{ workspace = true }` | `cli` uses the local `core`, installed editable. Change `core`, and `cli` sees it with no reinstall. |
 | Sources don't ship | `[tool.uv.sources]` is uv-only and is dropped at build time. The wheel's `Requires-Dist` is the plain string in `dependencies`. `uv build --no-sources` checks the build without the workspace. |
-| hatch-vcs `root` | hatch-vcs looks for `.git` from the member directory by default; `raw-options = { root = "../.." }` points it at the repo root ([hatch-vcs](https://github.com/ofek/hatch-vcs)). |
+| hatch-vcs `root` | Members live below the repo root, so set `root` to the repo root through `raw-options` ([hatch-vcs](https://github.com/ofek/hatch-vcs)). |
 | Build all | `uv build --all-packages` builds every member into `dist/`. |
 | Pinning members | With dynamic versions you can't write `core==<this version>` statically. Give `cli` a range on `core` (for example `>=0.1`) and release them together. |
 | One tag vs per-package tags | One `v*` tag versions every member identically: simple, but every release ships every member. Per-package tags (`core-v0.2.0`) need a `tag-pattern` per member and a release workflow per package. Start with one tag. |
@@ -152,6 +163,8 @@ Exercise 9 walks the edit-without-reinstall loop and the `Requires-Dist`.
 ## Static versions
 
 ### `contrast/uv-build-static`
+
+`git diff main..contrast/uv-build-static`
 
 The backend becomes `uv_build`, the version becomes static, and the hatch tables
 and `_version.py` hook go away. `__version__` comes from
