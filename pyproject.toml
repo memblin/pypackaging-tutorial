@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.27", "hatch-vcs"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
 
 [project]
 name = "tkc-packdemo"
-dynamic = ["version"]
+version = "0.1.0"
 description = "Reference project for an opinionated uv + hatchling packaging setup"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -58,18 +58,8 @@ docs = [
     "zensical>=0.1.5",
 ]
 
-[tool.hatch.version]
-source = "vcs"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "src/tkc_packdemo/_version.py"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/tkc_packdemo"]
-
 [tool.ruff]
 line-length = 88
-exclude = ["src/tkc_packdemo/_version.py"]  # generated
 force-exclude = true
 
 [tool.ruff.lint]
@@ -85,8 +75,3 @@ files = ["src", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
-
-[tool.uv]
-# Rebuild the editable install when the commit or tags change, so the
-# hatch-vcs version in metadata and _version.py stay in sync with git.
-cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
