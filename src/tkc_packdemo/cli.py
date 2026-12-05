@@ -1,14 +1,17 @@
 """Command-line entry point for ``packdemo``."""
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from tkc_packdemo import __version__
 from tkc_packdemo.core import parse_duration
 from tkc_packdemo.formatters import load_formatters
 
+_print: Callable[..., None]
 try:  # optional: installed via the `color` extra
-    from rich import print as _print  # type: ignore[import-not-found, unused-ignore]
+    from rich import print as _rich_print  # type: ignore[import-not-found, unused-ignore]
+
+    _print = _rich_print
 except ImportError:
     _print = print
 
