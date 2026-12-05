@@ -1,25 +1,34 @@
 # Exercises
 
-Thirteen exercises, about 60 to 75 minutes. Exercises 1 to 5 reuse the wheel from 1. Exercise 12 needs the [ephemeral pypiron](appendix/ephemeral-pypiron.md) container.
+Thirteen exercises, about 60 to 75 minutes. They run in order from one clone. Exercise 12 needs the [ephemeral pypiron](appendix/ephemeral-pypiron.md) container.
 
-Work in a scratch clone. Outputs are from real runs, trimmed at `...`; hashes, dates and timings will differ.
+## Setup
 
-```console
-$ git clone <path-or-url-of-this-repo> /tmp/ex && cd /tmp/ex
-$ git checkout v0.1.0
+Run once. Every exercise starts in `pkgtut-ex` and ends with a clean tree. Scratch directories and `wheels/` sit beside it. Outputs are from real runs, trimmed at `...`; hashes, dates and timings will differ.
+
+```sh
+REPO=<url-of-this-repo>
+git clone "$REPO" pkgtut-ex && cd pkgtut-ex
+git switch --detach v0.1.0
 ```
 
 ## 1. Anatomy
 
 **Goal.** Know what's in a wheel and an sdist.
 
-**Do.**
+**Do.** Build on the tag and keep the artifacts for later exercises.
 
-```console
-$ uv build
+```sh
+rm -rf dist && uv build
+unzip -l dist/*.whl
+tar tzf dist/*.tar.gz | grep -E 'tests/|_version|PKG-INFO'
+unzip -l dist/*.whl | grep -E 'docs/|zensical|tests/'
+mkdir -p ../wheels && cp dist/* ../wheels/
+```
+
+```text
 Successfully built dist/tkc_packdemo-0.1.0.tar.gz
 Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
-$ unzip -l dist/*.whl
 ...
 tkc_packdemo/_version.py
 tkc_packdemo/data/units.json
@@ -28,10 +37,9 @@ tkc_packdemo-0.1.0.dist-info/entry_points.txt
 tkc_packdemo-0.1.0.dist-info/licenses/LICENSE
 tkc_packdemo-0.1.0.dist-info/RECORD
 ...
-$ tar tzf dist/*.tar.gz | grep -E 'tests/|_version|PKG-INFO'
 ```
 
-**Expect.** The wheel has 12 files: the package, `data/units.json`, and `.dist-info/`. `METADATA` is the core metadata, `RECORD` hashes every file, `entry_points.txt` holds `packdemo` and the formatters, `licenses/` holds `LICENSE`, and `_version.py` is generated at build. The sdist adds `tests/`, `docs/`, `uv.lock` and `PKG-INFO`.
+**Expect.** The wheel has 12 files: the package, `data/units.json`, and `.dist-info/`. `METADATA` is the core metadata, `RECORD` hashes every file, `entry_points.txt` holds `packdemo` and the formatters, `licenses/` holds `LICENSE`, and `_version.py` is generated at build. The sdist adds `tests/`, `docs/`, `zensical.toml`, `uv.lock` and `PKG-INFO`. The last `grep` prints nothing: `docs/`, `zensical.toml` and `tests/` are not in the wheel.
 
 !!! tip "Why it matters"
     The wheel is what gets installed: the files `packages` selects. The sdist is a source archive to rebuild from, so it carries tests.
@@ -40,40 +48,50 @@ $ tar tzf dist/*.tar.gz | grep -E 'tests/|_version|PKG-INFO'
 
 **Goal.** See where the version comes from.
 
-**Do.** From the `v0.1.0` checkout:
+**Do.**
 
-```console
-$ uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
-$ git commit --allow-empty -m wip && rm -rf dist && uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.1.dev1+gb7fc9b8a4-py3-none-any.whl
-$ echo "# x" >> README.md && rm -rf dist && uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.1.dev1+gb7fc9b8a4.d20261205-py3-none-any.whl
+```sh
+rm -rf dist && uv build 2>&1 | tail -1
+git -c user.name=t -c user.email=t@example.com commit --allow-empty -m wip
+rm -rf dist && uv build 2>&1 | tail -1
+echo "# x" >> README.md
+rm -rf dist && uv build 2>&1 | tail -1
+git checkout -- README.md && git reset --hard v0.1.0 && rm -rf dist
 ```
 
-**Expect.** On the tag: `0.1.0`. One commit later: `0.1.1.dev1+g<sha>` (one commit past the tag, next patch, commit as a PEP 440 local version). A dirty tree appends `.d<date>`.
+```text
+Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
+Successfully built dist/tkc_packdemo-0.1.1.dev1+gfd8b6401d-py3-none-any.whl
+Successfully built dist/tkc_packdemo-0.1.1.dev1+gfd8b6401d.d20261205-py3-none-any.whl
+```
+
+**Expect.** On the tag: `0.1.0`. One commit later: `0.1.1.dev1+g<sha>` (one commit past the tag, next patch, commit as a PEP 440 local version). A dirty tree appends `.d<date>`. The last line restores the tag.
 
 !!! tip "Why it matters"
-    No file stores the version. A tag is the release; any other build is visibly not one. Run `git checkout README.md` to undo the edit.
+    No file stores the version. A tag is the release; any other build is visibly not one.
 
 ## 3. Break CI on purpose
 
 **Goal.** Reproduce the shallow-clone trap.
 
-**Do.**
+**Do.** Clone the original again, shallowly:
 
-```console
-$ git clone --depth 1 file://$PWD /tmp/ex-shallow && cd /tmp/ex-shallow
-$ git tag
-$ uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.dev1+gcfe61c037-py3-none-any.whl
-$ git fetch --unshallow --tags && git tag
-v0.1.0
-$ rm -rf dist && uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.1.dev3+gcfe61c037-py3-none-any.whl
+```sh
+git clone --depth 1 "$REPO" ../shallow && cd ../shallow
+git tag
+uv build 2>&1 | tail -1
+git fetch --unshallow --tags && git tag
+rm -rf dist && uv build 2>&1 | tail -1
+cd ../pkgtut-ex
 ```
 
-**Expect.** The shallow clone has no tags, so the version is `0.1.dev1+g<sha>`: no error, just wrong. A full fetch restores `0.1.1.dev3`.
+```text
+Successfully built dist/tkc_packdemo-0.1.dev1+g5c2b2543c-py3-none-any.whl
+v0.1.0
+Successfully built dist/tkc_packdemo-0.1.1.dev9+g5c2b2543c-py3-none-any.whl
+```
+
+**Expect.** The shallow clone prints no tags, so the version is `0.1.dev1+g<sha>`: no error, just wrong. After a full fetch it is `0.1.<n>.dev<k>`; the numbers depend on how far your repo's `main` is past the tag, so yours will differ.
 
 !!! tip "Why it matters"
     This is why the workflows set `fetch-depth: 0`. A shallow release job publishes a wrong version silently.
@@ -82,17 +100,21 @@ Successfully built dist/tkc_packdemo-0.1.1.dev3+gcfe61c037-py3-none-any.whl
 
 **Goal.** Run a wheel without installing it.
 
-**Do.** Back in the first clone:
+**Do.**
 
-```console
-$ uvx --from ./dist/tkc_packdemo-0.1.0-py3-none-any.whl packdemo --version
+```sh
+uvx --from ../wheels/tkc_packdemo-0.1.0-py3-none-any.whl packdemo --version
+uvx --from ../wheels/tkc_packdemo-0.1.0-py3-none-any.whl packdemo 1h30m
+uv tool list
+```
+
+```text
 Installed 1 package in 31ms
 packdemo 0.1.0
-$ uvx --from ./dist/tkc_packdemo-0.1.0-py3-none-any.whl packdemo 1h30m
 1h30m = 5400s
 ```
 
-**Expect.** Nothing stays installed (`uv tool list`: `No tools installed`).
+**Expect.** `uv tool list` does not list `packdemo`: `uvx` used a cached throwaway environment.
 
 !!! tip "Why it matters"
     It tests the artifact, not the source tree.
@@ -103,16 +125,19 @@ $ uvx --from ./dist/tkc_packdemo-0.1.0-py3-none-any.whl packdemo 1h30m
 
 **Do.**
 
-```console
-$ W=./dist/tkc_packdemo-0.1.0-py3-none-any.whl
-$ uv run --isolated --no-project --with $W python -c "import rich"
+```sh
+W=../wheels/tkc_packdemo-0.1.0-py3-none-any.whl
+uv run --isolated --no-project --with $W python -c "import rich"
+uv run --isolated --no-project --with "tkc-packdemo[color] @ $W" python -c "import rich; print('ok')"
+unzip -p $W '*/METADATA' | grep -E '^(Provides-Extra|Requires-Dist)'
+unzip -p $W '*/METADATA' | grep -ciE 'pytest|mypy|ruff'
+```
+
+```text
 ModuleNotFoundError: No module named 'rich'
-$ uv run --isolated --no-project --with "tkc-packdemo[color] @ $W" python -c "import rich; print('ok')"
 ok
-$ unzip -p $W '*/METADATA' | grep -E '^(Provides-Extra|Requires-Dist)'
 Provides-Extra: color
 Requires-Dist: rich>=15.0.0; extra == 'color'
-$ unzip -p $W '*/METADATA' | grep -ciE 'pytest|mypy|ruff'
 0
 ```
 
@@ -125,10 +150,11 @@ $ unzip -p $W '*/METADATA' | grep -ciE 'pytest|mypy|ruff'
 
 **Goal.** Extend `packdemo` from a separate package.
 
-**Do.** In a scratch directory, create `packdemo-yaml`:
+**Do.** Create `../packdemo-yaml` and build it:
 
-```toml
-# pyproject.toml
+```sh
+mkdir -p ../packdemo-yaml/src/packdemo_yaml && cd ../packdemo-yaml
+cat > pyproject.toml <<'EOF'
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -141,24 +167,25 @@ dependencies = ["tkc-packdemo"]
 
 [project.entry-points."tkc_packdemo.formatters"]
 yaml = "packdemo_yaml:fmt"
-```
-
-```python
-# src/packdemo_yaml/__init__.py
+EOF
+cat > src/packdemo_yaml/__init__.py <<'EOF'
 def fmt(text: str, seconds: int) -> str:
     return f"input: {text}\nseconds: {seconds}"
+EOF
+uv build
+W=../wheels/tkc_packdemo-0.1.0-py3-none-any.whl
+uv run --isolated --no-project --with $W packdemo --help | grep -A1 '^  --format'
+uv run --isolated --no-project --with $W --with ./dist/packdemo_yaml-0.1.0-py3-none-any.whl packdemo --format yaml 1h30m
+cd ../pkgtut-ex
 ```
 
-```console
-$ uv build
-$ uv run --isolated --no-project --with <packdemo-wheel> packdemo --help | grep -A1 -e --format
+```text
   --format {json,plain}
-$ uv run --isolated --no-project --with <packdemo-wheel> --with ./dist/packdemo_yaml-0.1.0-py3-none-any.whl packdemo --format yaml 1h30m
 input: 1h30m
 seconds: 5400
 ```
 
-**Expect.** With both installed the choices become `{json,plain,yaml}`. `packdemo` never imports `packdemo_yaml`.
+**Expect.** With both installed, `--format` accepts `{json,plain,yaml}` and `yaml` prints. `packdemo` never imports `packdemo_yaml`.
 
 !!! tip "Why it matters"
     Entry points are how plugin ecosystems (pytest, for one) discover code. The group name is the contract.
@@ -167,33 +194,41 @@ seconds: 5400
 
 **Goal.** See a packaging bug hide in flat and surface in src.
 
-**Do.** On `layout/flat`, exclude the data directory from the wheel:
+**Do.** On `layout/flat`, exclude the data directory from the wheel, then test the source tree and the wheel:
 
-```toml
-[tool.hatch.build.targets.wheel]
-packages = ["tkc_packdemo"]
-exclude = ["tkc_packdemo/data"]
+```sh
+git switch layout/flat
+sed -i 's|^packages = \["tkc_packdemo"\]|&\nexclude = ["tkc_packdemo/data"]|' pyproject.toml
+rm -rf dist && uv build 2>&1 | tail -1
+unzip -l dist/*.whl | grep -c units.json
+uv run pytest -q
+uv run --isolated --no-project --with dist/*.whl --with pytest pytest -q 2>&1 | tail -1
+uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1
+git checkout -- . && git clean -fdq && rm -rf dist
 ```
 
-```console
-$ uv build && unzip -l dist/*.whl | grep -c units.json
+```text
 0
-$ uv run pytest -q                    # source tree, editable install
-21 passed in 0.10s
-$ uv run --isolated --no-project --with dist/*.whl --with pytest pytest -q
-17 failed, 4 passed in 0.98s
-$ uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q
+21 passed in 0.12s
+17 failed, 4 passed in 0.99s
 21 passed in 0.09s
 ```
 
-On `main`, add `exclude = ["src/tkc_packdemo/data"]` and repeat the last two commands:
+Repeat the break on `main`, where the package lives under `src/`:
 
-```console
-$ uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q
-17 failed, 4 passed in 1.47s
+```sh
+git switch main
+sed -i 's|^packages = \["src/tkc_packdemo"\]|&\nexclude = ["src/tkc_packdemo/data"]|' pyproject.toml
+rm -rf dist && uv build 2>&1 | tail -1
+uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1
+git checkout -- . && git clean -fdq && rm -rf dist
 ```
 
-**Expect.** The wheel lacks `units.json`; source-tree tests pass anyway. Against the wheel, `pytest` fails on both layouts. But `python -m pytest` puts the current directory on `sys.path`, so on flat it imports the checkout, not the wheel: a false green. On src the package isn't importable from the repo root, so tests must use an installed copy, and the missing file fails.
+```text
+17 failed, 4 passed in 1.01s
+```
+
+**Expect.** The wheel lacks `units.json`; `uv run pytest` (editable install) passes anyway. Against the wheel, `pytest` fails on both layouts. But `python -m pytest` puts the current directory on `sys.path`, so on flat it imports the checkout, not the wheel: a false green. On src the package isn't importable from the repo root, so tests must use an installed copy, and the missing file fails.
 
 !!! tip "Why it matters"
     Tests must run against what you ship. src makes that the only option.
@@ -202,9 +237,13 @@ $ uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytes
 
 **Goal.** Two distributions, one `tkc` namespace.
 
-**Do.** On `layout/namespace`, create `tkc-otherdemo` in a scratch directory with `src/tkc/otherdemo/__init__.py` (a `hello()` function, **no** `src/tkc/__init__.py`) and:
+**Do.** Build the namespace variant, then a second distribution, `tkc-otherdemo`, with **no** `tkc/__init__.py`:
 
-```toml
+```sh
+git switch layout/namespace
+rm -rf dist && uv build 2>&1 | tail -1
+mkdir -p ../tkc-otherdemo/src/tkc/otherdemo && cd ../tkc-otherdemo
+cat > pyproject.toml <<'EOF'
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -216,19 +255,30 @@ requires-python = ">=3.11"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tkc"]
-```
-
-```console
-$ uv build        # in both projects
-$ uv run --isolated --no-project --with <packdemo-wheel> --with <otherdemo-wheel> python -c "
-import tkc.packdemo, tkc.otherdemo, tkc
+EOF
+cat > src/tkc/otherdemo/__init__.py <<'EOF'
+def hello() -> str:
+    return "hello from tkc.otherdemo"
+EOF
+uv build 2>&1 | tail -1
+cd ../pkgtut-ex
+uv run --isolated --no-project --with dist/*.whl --with ../tkc-otherdemo/dist/*.whl python -c "
+import tkc, tkc.packdemo, tkc.otherdemo
 print(tkc.__path__)
+print(tkc.__file__)
 print(tkc.otherdemo.hello())"
-_NamespacePath(['.../site-packages/tkc'])
-hello from tkc.otherdemo
+uv run --isolated --no-project --with ../tkc-otherdemo/dist/*.whl python -c "import tkc.packdemo" 2>&1 | tail -1
+git checkout -- . && git clean -fdq && rm -rf dist
 ```
 
-**Expect.** Both import. `tkc` has no `__file__`; its `__path__` is a `_NamespacePath`.
+```text
+_NamespacePath(['.../site-packages/tkc'])
+None
+hello from tkc.otherdemo
+ModuleNotFoundError: No module named 'tkc.packdemo'
+```
+
+**Expect.** Both import. `tkc` has no `__file__` (`None`); its `__path__` is a `_NamespacePath`. With only `tkc-otherdemo` installed, `tkc.packdemo` is missing.
 
 !!! tip "Why it matters"
     PEP 420 namespaces need one rule: nobody ships `tkc/__init__.py`.
@@ -237,18 +287,23 @@ hello from tkc.otherdemo
 
 **Goal.** Edit one member, see another change, ship both.
 
-**Do.** On `layout/workspace`:
+**Do.**
 
-```console
-$ uv sync
-$ uv run packdemo 1h30m
+```sh
+git switch layout/workspace
+uv sync
+uv run packdemo 1h30m
+sed -i 's/{text} = {seconds}s/{text} -> {seconds}s/' packages/core/src/tkc_packdemo_core/formatters.py
+uv run packdemo 1h30m
+rm -rf dist && uv build --all-packages 2>&1 | tail -4
+unzip -p dist/tkc_packdemo_cli-*.whl '*/METADATA' | grep -E '^(Name|Requires-Dist)'
+git checkout -- . && git clean -fdq && rm -rf dist
+```
+
+```text
 1h30m = 5400s
-$ sed -i 's/{text} = {seconds}s/{text} -> {seconds}s/' packages/core/src/tkc_packdemo_core/formatters.py
-$ uv run packdemo 1h30m
 1h30m -> 5400s
-$ rm -rf dist && uv build --all-packages
 ...
-$ unzip -p dist/tkc_packdemo_cli-*.whl '*/METADATA' | grep -E '^(Name|Requires-Dist)'
 Name: tkc-packdemo-cli
 Requires-Dist: tkc-packdemo-core>=0.1.0
 Requires-Dist: rich>=15.0.0; extra == 'color'
@@ -263,25 +318,27 @@ Requires-Dist: rich>=15.0.0; extra == 'color'
 
 **Goal.** See what a static-version backend requires.
 
-**Do.** On `contrast/uv-build-static`, replace `version = "0.1.0"` in `[project]` with `dynamic = ["version"]`:
+**Do.**
 
-```console
-$ uv build
-error: Failed to build `/tmp/ex`
+```sh
+git switch contrast/uv-build-static
+sed -i 's/^version = "0.1.0"/dynamic = ["version"]/' pyproject.toml
+uv build 2>&1 | tail -9
+git checkout -- pyproject.toml
+uv version --bump minor
+git checkout -- . && git clean -fdq && rm -rf dist
+```
+
+```text
+error: Failed to build `/.../pkgtut-ex`
   cause: Invalid metadata format in: pyproject.toml
   cause: TOML parse error at line 5, column 1
   ...
          missing field `version`
-```
-
-Undo that, then:
-
-```console
-$ uv version --bump minor
 tkc-packdemo 0.1.0 => 0.2.0
 ```
 
-**Expect.** `uv_build` has no dynamic version, so `version` is mandatory. `uv version --bump` edits one line each in `pyproject.toml` and `uv.lock`.
+**Expect.** `uv_build` has no dynamic version, so `version` is mandatory. `uv version --bump` edits one line each in `pyproject.toml` and `uv.lock`; `git checkout` reverts both.
 
 !!! tip "Why it matters"
     Static versions are simpler. You trade tags for a version-bump commit.
@@ -290,24 +347,29 @@ tkc-packdemo 0.1.0 => 0.2.0
 
 **Goal.** Compare mypy and ty on the same code.
 
-**Do.** On `main`:
+**Do.**
 
-```console
-$ uv run mypy
-Success: no issues found in 8 source files          # 4.9 s cold, 0.4 s warm
-$ uv remove --dev mypy && uv add --dev ty
-$ uv run ty check
+```sh
+git switch main
+time uv run mypy
+uv remove --dev mypy && uv add --dev ty
+time uv run ty check
+uv sync --extra color && uv run ty check
+sed -i 's/uv run mypy/uv run ty check/' .github/workflows/ci.yml .gitea/workflows/ci.yml
+git diff --stat
+git checkout -- . && uv sync
+```
+
+```text
+Success: no issues found in 9 source files          # 5.9 s cold
 error[import-not-found]: Cannot resolve imported module `rich`
   --> src/tkc_packdemo/cli.py:12:10
 ...
-Found 1 diagnostic                                  # 0.11 s
-$ uv sync --extra color && uv run ty check
+Found 1 diagnostic                                  # 0.12 s
 All checks passed!
 ```
 
-Then replace `uv run mypy` with `uv run ty check` in both `ci.yml` files, and delete `[tool.mypy]`.
-
-**Expect.** ty is about 40 times faster than cold mypy, 3 times than warm. It flags `rich`: not installed in the dev environment, and mypy's coded ignore doesn't silence ty. Installing the extra clears it. Not like for like: mypy runs `strict`, ty ran defaults.
+**Expect.** ty is about 50 times faster than a cold mypy run. It flags `rich`: not installed in the dev environment, and mypy's coded ignore doesn't silence ty. Installing the extra clears it. Not like for like: mypy runs `strict`, ty ran defaults.
 
 !!! tip "Why it matters"
     The checker is a dev dependency; swapping it touches no shipped metadata.
@@ -320,55 +382,68 @@ Then replace `uv run mypy` with `uv run ty check` in both `ci.yml` files, and de
 
 **Rename first.** Names are global on a shared index (PyPI, TestPyPI, a team index). Rename the distribution, e.g. `tkc-packdemo-<yourhandle>`, before publishing there. The ephemeral index doesn't need it.
 
-**Do.** With pypiron running and the appendix's `UV_PUBLISH_*` variables exported, in a clone at `v0.1.0`:
+**Do.** With pypiron running and the appendix's `UV_PUBLISH_*` variables exported:
 
-```console
-$ uv build
-$ uv publish
+```sh
+git switch --detach v0.1.0
+rm -rf dist && uv build 2>&1 | tail -1
+uv publish
+uv publish
+```
+
+```text
 Publishing 2 files to http://127.0.0.1:8080/legacy/
 Uploading tkc_packdemo-0.1.0-py3-none-any.whl (9.1KiB)
-Uploading tkc_packdemo-0.1.0.tar.gz (89.0KiB)
-$ uv publish
+Uploading tkc_packdemo-0.1.0.tar.gz (89.3KiB)
 error: Failed to publish `dist/tkc_packdemo-0.1.0-py3-none-any.whl` to `http://127.0.0.1:8080/legacy/`
   cause: Server returned status code 409 Conflict. Server says: File already exists: tkc_packdemo-0.1.0-py3-none-any.whl
 ```
 
 Commit past the tag and publish the dev build:
 
-```console
-$ git commit --allow-empty -m wip && rm -rf dist && uv build 2>&1 | tail -1
-Successfully built dist/tkc_packdemo-0.1.1.dev1+g0b04d48ea-py3-none-any.whl
-$ uv publish
-Uploading tkc_packdemo-0.1.1.dev1+g0b04d48ea-py3-none-any.whl (9.3KiB)
-...
+```sh
+git -c user.name=t -c user.email=t@example.com commit --allow-empty -m wip
+rm -rf dist && uv build 2>&1 | tail -1
+uv publish
+git reset --hard v0.1.0 && rm -rf dist
+```
+
+```text
+Successfully built dist/tkc_packdemo-0.1.1.dev1+gd7302ca2e-py3-none-any.whl
+Uploading tkc_packdemo-0.1.1.dev1+gd7302ca2e-py3-none-any.whl (9.3KiB)
+Uploading tkc_packdemo-0.1.1.dev1+gd7302ca2e.tar.gz (89.3KiB)
 ```
 
 Consume it from a scratch project. `default = true` replaces PyPI, so the proxy must serve `rich`:
 
-```console
-$ mkdir /tmp/consumer && cd /tmp/consumer && uv init --bare --name consumer
-$ cat >> pyproject.toml <<'EOF'
+```sh
+mkdir ../consumer && cd ../consumer && uv init --bare --name consumer
+cat >> pyproject.toml <<'EOF'
 
 [[tool.uv.index]]
 name = "local"
 url = "http://127.0.0.1:8080/simple/"
 default = true
 EOF
-$ uv add tkc-packdemo
+uv add tkc-packdemo
+uv run packdemo --version
+uv add "tkc-packdemo[color]"
+uv tree
+uvx --index-url http://127.0.0.1:8080/simple/ --from tkc-packdemo packdemo --version
+cd ../pkgtut-ex
+```
+
+```text
  + tkc-packdemo==0.1.0
-$ uv run packdemo --version
 packdemo 0.1.0
-$ uv add "tkc-packdemo[color]"
  + markdown-it-py==4.3.0
  + mdurl==0.1.2
  + pygments==2.21.0
  + rich==15.0.0
-$ uv tree
 consumer v0.1.0
 └── tkc-packdemo[color] v0.1.0
     └── rich v15.0.0 (extra: color)
         ...
-$ uvx --index-url http://127.0.0.1:8080/simple/ --from tkc-packdemo packdemo --version
 packdemo 0.1.0
 ```
 
