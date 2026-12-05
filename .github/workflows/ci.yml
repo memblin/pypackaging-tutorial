@@ -65,7 +65,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-      - run: uv build
+      # A virtual root has nothing to build; --all-packages builds every member.
+      - run: uv build --all-packages
       # --strict turns metadata warnings into failures.
       - run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -80,7 +81,7 @@ jobs:
     steps:
       # Checkout is for tests/ and the pytest config only. With a src layout the
       # source tree is not importable from the repo root, so the only way the
-      # tests can import tkc_packdemo is from the wheel installed below.
+      # tests can import the packages is from the wheels installed below.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -96,6 +97,6 @@ jobs:
       # that tests against an editable install never see.
       #   --isolated    ignore the project .venv; use a throwaway environment
       #   --no-project  do not install this project from source
-      #   --with ...    install the built wheel, plus pytest, into that environment
-      # dist/ holds exactly one wheel (fresh download), so the glob is safe.
-      - run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest
+      #   --with ...    install the built wheels, plus pytest, into that environment
+      # One glob per member: `--with dist/*.whl` would expand to two arguments.
+      - run: uv run --isolated --no-project --with dist/tkc_packdemo_core-*.whl --with dist/tkc_packdemo_cli-*.whl --with pytest pytest

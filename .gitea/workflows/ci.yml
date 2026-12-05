@@ -70,10 +70,12 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run mypy
       - run: uv run pytest --cov
-      - run: uv build
+      # A virtual root has nothing to build; --all-packages builds every member.
+      - run: uv build --all-packages
       - run: uvx twine check --strict dist/*
-      # Test the built wheel, not the source tree (src layout: the source is
+      # Test the built wheels, not the source tree (src layout: the source is
       # not importable from the repo root, so only the wheel can satisfy imports).
       #   --isolated    throwaway environment, ignore the project .venv
       #   --no-project  do not install this project from source
-      - run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest
+      # One glob per member: `--with dist/*.whl` would expand to two arguments.
+      - run: uv run --isolated --no-project --with dist/tkc_packdemo_core-*.whl --with dist/tkc_packdemo_cli-*.whl --with pytest pytest

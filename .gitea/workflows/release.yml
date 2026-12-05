@@ -72,9 +72,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2 # zizmor: ignore[unpinned-uses]
         with:
           enable-cache: false
-      - run: uv build
+      # A virtual root has nothing to build; --all-packages builds every member.
+      - run: uv build --all-packages
       - run: uvx twine check --strict dist/*
-      - run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest
+      - run: uv run --isolated --no-project --with dist/tkc_packdemo_core-*.whl --with dist/tkc_packdemo_cli-*.whl --with pytest pytest
       # github.* is Gitea's documented alias for gitea.* (same values); actionlint
       # only knows the github context, so the alias keeps static checks clean.
       - name: Publish to the Gitea package registry
