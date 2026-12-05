@@ -20,9 +20,10 @@ permissions:
 #
 # Why secrets and not trusted publishing
 # --------------------------------------
-# This repo runs on GitHub Enterprise Server. PyPI and TestPyPI trusted
-# publishing (OIDC) only trusts github.com, so a GHES-hosted workflow cannot
-# use it and credentials must be stored as secrets. GHES runners may also have
+# This repo runs on GitHub Enterprise Server. PyPI's trusted publishers are
+# GitHub Actions on github.com, GitLab.com, Google Cloud and ActiveState; GHES
+# and self-managed GitLab are not supported (pypi/warehouse#18970), so
+# credentials must be stored as secrets. GHES runners may also have
 # no route to the public internet at all, which is one reason an internal index
 # is common.
 #
@@ -83,10 +84,14 @@ jobs:
             echo "::notice::Skipping publish: repository variable PUBLISH_URL is not set."
             exit 0
           fi
+          if [ -z "$UV_PUBLISH_USERNAME" ] || [ -z "$UV_PUBLISH_PASSWORD" ]; then
+            echo "::error::PUBLISH_URL is set but PUBLISH_USERNAME/PUBLISH_PASSWORD secrets are missing"
+            exit 1
+          fi
           # Generic index with a password secret, by design (GHES: no OIDC; see above).
           uv publish dist/*
 
-  # Real PyPI via trusted publishing (github.com only; see the block above).
+  # Real PyPI via trusted publishing (github.com only, not GHES; see the block above).
   # One-time setup on pypi.org: Account > Publishing > add a (pending) trusted
   # publisher with this owner/repo, workflow file "release.yml", and environment
   # "pypi". Then create a GitHub environment named "pypi" (add required
