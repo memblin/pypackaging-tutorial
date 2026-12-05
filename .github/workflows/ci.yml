@@ -65,7 +65,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-      # A virtual root has nothing to build; --all-packages builds every member.
+      # The root has no [build-system]; build the members with --all-packages.
       - run: uv build --all-packages
       # --strict turns metadata warnings into failures.
       - run: uvx twine check --strict dist/*

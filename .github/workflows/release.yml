@@ -55,7 +55,7 @@ jobs:
           # Release builds do not read or write the cache: a poisoned cache must
           # not be able to influence what we publish.
           enable-cache: false
-      # A virtual root has nothing to build; --all-packages builds every member.
+      # The root has no [build-system]; build the members with --all-packages.
       - run: uv build --all-packages
       - run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
