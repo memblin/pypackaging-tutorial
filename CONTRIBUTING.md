@@ -1,0 +1,111 @@
+# Contributing
+
+This file is for people improving the **guide and the demo repo**, not for learners. If you are here to learn packaging, read the rendered guide at `https://GHE_HOST/pages/memblin/pypackaging-tutorial/` (placeholder until first deploy; the source is in `docs/`).
+
+## 1. Repo map
+
+| Path | What it is |
+|---|---|
+| `docs/` | The guide and exercises. Single source of truth; the README only links to it. |
+| `zensical.toml` | Docs site config. |
+| `src/tkc_packdemo/`, `tests/` | The demo package the guide builds, tests and releases. |
+| `pyproject.toml`, `uv.lock` | Project metadata, dependency groups, and the lock. |
+| `.github/workflows/`, `.gitea/workflows/` | CI, release and docs workflows for each host. |
+| Branches `layout/*`, `contrast/*` | Permanent variants of `main`, each carrying one change. |
+
+## 2. Prerequisites
+
+uv. Everything else (Python, ruff, mypy, pytest, Zensical) comes from the lock.
+
+## 3. Preview the docs
+
+```sh
+# localhost only (default address is localhost:8000)
+uv run --group docs zensical serve
+
+# listen on all interfaces (VM, container, remote box), then browse to http://<host-ip>:8000
+uv run --group docs zensical serve --dev-addr 0.0.0.0:8000
+```
+
+The dev server honors the path in `site_url`: `/` redirects to `/pages/memblin/pypackaging-tutorial/` while the placeholder is set, so browse there (e.g. `http://localhost:8000/pages/memblin/pypackaging-tutorial/`).
+
+`0.0.0.0` exposes the dev server to the network. Use it on trusted networks only, and open the port in the host firewall if needed (e.g. `firewall-cmd --add-port=8000/tcp` on RHEL-family hosts).
+
+## 4. Build the site
+
+```sh
+uv run --group docs zensical build --clean
+ls site/            # the rendered, self-contained static site
+```
+
+`--clean` clears Zensical's build cache, not `site/`. Remove `site/` yourself if you need a from-scratch output directory. `site/` is gitignored.
+
+## 5. Publish somewhere other than GitHub Pages
+
+`site/` is plain static files with no server-side requirements. Any web server that can serve a directory works.
+
+```sh
+# trailing slash on site/ = copy the contents, not the directory itself
+# --delete removes pages that no longer exist; --dry-run first
+rsync -avz --delete --dry-run site/ user@webhost:/var/www/pypackaging-tutorial/
+rsync -avz --delete site/ user@webhost:/var/www/pypackaging-tutorial/
+```
+
+Set `site_url` in `zensical.toml` to the target URL before building. Serving from a sub-path needs that path in `site_url`.
+
+## 6. Run the demo-package checks
+
+```sh
+uv sync --locked && uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest && uv build && uv run --group docs zensical build --clean
+```
+
+Then test the installed wheel, not the source tree:
+
+```sh
+uv run --isolated --no-project --with dist/*.whl --with pytest pytest
+```
+
+## 7. Editing rules
+
+- Every command in the guide must be run before it is committed. If the page shows output, paste the real output.
+- Voice: terse, practitioner-honest, no filler.
+- Guide pages stay on `main`. Variant branches do not edit `docs/`, except when a guide change is about that variant.
+
+## 8. Maintaining the variant branches
+
+After a change lands on `main`, update each variant:
+
+```sh
+git switch <branch> && git merge main
+```
+
+Merge, not rebase: these branches are public and readers have them checked out. Re-run the checks, then confirm `git diff main..<branch>` still shows only that variant's change.
+
+## 9. Before the first push
+
+One-time checklist.
+
+- [ ] Replace `GHE_HOST` everywhere: `grep -rn GHE_HOST`.
+- [ ] Set `site_url` in `zensical.toml`.
+- [ ] Set the Pages source to "GitHub Actions".
+- [ ] Set the `PUBLISH_URL` variable and the `PUBLISH_USERNAME` / `PUBLISH_PASSWORD` secrets if you want tag releases to publish.
+- [ ] Confirm the instance allows `astral-sh/setup-uv` and the Pages actions.
+- [ ] On the Gitea instance (this repo's working remote), set the `GITEA_PACKAGES_USER` repository variable and the `GITEA_PACKAGES_TOKEN` secret. The token is a personal access token with scope `write:package`.
+
+The Gitea remote is where day-to-day work is pushed. The GHE push is a separate, later step:
+
+```sh
+# git remote add ghe git@GHE_HOST:memblin/pypackaging-tutorial.git
+# git push ghe main layout/flat layout/namespace layout/workspace contrast/uv-build-static --follow-tags
+```
+
+## 10. Releasing
+
+Tags are `vX.Y.Z`, on `main` only. A tag triggers the package release workflows. Docs deploy on every push to `main`.
+
+## 11. PR checklist
+
+- [ ] Checks pass (section 6), including the installed-wheel test.
+- [ ] The docs build cleanly, with no warnings.
+- [ ] Branch diffs stay minimal; variants still differ from `main` only by their change.
+- [ ] New commands were run and their output verified.
