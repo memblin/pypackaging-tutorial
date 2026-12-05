@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `main`: the canonical setup (src layout, hatchling + hatch-vcs).
+> You are on `layout/flat`: the package sits at the repo root (flat layout). Compare with `git diff main..layout/flat`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a

@@ -62,14 +62,14 @@ docs = [
 source = "vcs"
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/tkc_packdemo/_version.py"
+version-file = "tkc_packdemo/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tkc_packdemo"]
+packages = ["tkc_packdemo"]
 
 [tool.ruff]
 line-length = 88
-exclude = ["src/tkc_packdemo/_version.py"]  # generated
+exclude = ["tkc_packdemo/_version.py"]  # generated
 force-exclude = true
 
 [tool.ruff.lint]
@@ -80,7 +80,7 @@ select = ["E", "W", "F", "I", "UP", "B", "PLC", "PLE", "PLR", "PLW"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["tkc_packdemo", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
