@@ -1,14 +1,27 @@
-# Python Packaging; then and now
+# Python Packaging: Then and Now
 
-This repository is a set of documentation and walkthrough / exploratoriy
-content with the aim of helping others learn enough about Python packaging
-to get started.
+> You are on `main`: the canonical setup (src layout, hatchling + hatch-vcs).
 
-This should not become an exhaustive exploration of Python packaging. We'll
-aim to give a brief history of the random combinations of former packaging
-patterns you are likely to see in the wild since around 2010.
+Enough Python packaging to get started, and no more. This is not an exhaustive
+survey. It's a short history of the patterns you'll still meet in the wild, plus a
+small set of patterns that have made packaging predictable in day-to-day systems
+engineering work. About 3 hours. For Python engineers who have never packaged.
 
-The primary goal is to share a set of small patterns that have worked for
-common packaging needs to make my work as a systems engineer more
-predictable via packaging.
+**Read the guide:** <https://GHE_HOST/pages/memblin/pypackaging-tutorial/>
+(or preview it locally; see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
+| Branch | What it shows |
+|---|---|
+| `main` | src layout, hatchling + hatch-vcs, version from the git tag |
+| `layout/flat` | flat layout, and the mistake src layout would have caught |
+| `layout/namespace` | PEP 420 namespace package: `import tkc.packdemo` |
+| `layout/workspace` | uv workspace: two packages, one lock, one tag |
+| `contrast/uv-build-static` | uv's own `uv_build` backend with a static version |
+
+```sh
+git clone <this repo> && cd pypackaging-tutorial
+uv sync && uv run packdemo --version
+git diff main..layout/flat    # each branch's diff is its lesson
+```
+
+Licensed under Apache-2.0.
