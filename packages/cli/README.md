@@ -1,7 +1,7 @@
 # tkc-packdemo-cli
 
-The `packdemo` command-line tool. Depends on `tkc-packdemo-core`. Part of the
-`layout/workspace` branch of the pypackaging-tutorial.
+The `packdemo` command-line tool: convert compact durations to seconds.
+Built on `tkc-packdemo-core`.
 
     packdemo 1h30m              # 1h30m = 5400s
     packdemo --format json 1h30m
