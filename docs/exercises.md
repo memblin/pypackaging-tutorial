@@ -7,7 +7,7 @@ Thirteen exercises, about 60 to 75 minutes. They run in order from one clone. Ex
 Run once. Every exercise starts in `pkgtut-ex` and ends with a clean tree. Scratch directories and `wheels/` sit beside it. Outputs are from real runs, trimmed at `...`; hashes, dates and timings will differ.
 
 ```sh
-REPO=<url-of-this-repo>
+REPO=<url-of-this-repo>    # for a local path, use file://$PWD/... so --depth works
 git clone "$REPO" pkgtut-ex && cd pkgtut-ex
 git switch --detach v0.1.0
 ```
@@ -77,7 +77,7 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gfd8b6401d.d20261205-py3-none-an
 **Do.** Clone the original again, shallowly:
 
 ```sh
-git clone --depth 1 "$REPO" ../shallow && cd ../shallow
+git clone --depth 1 --no-tags "$REPO" ../shallow && cd ../shallow
 git tag
 uv build 2>&1 | tail -1
 git fetch --unshallow --tags && git tag
@@ -86,12 +86,12 @@ cd ../pkgtut-ex
 ```
 
 ```text
-Successfully built dist/tkc_packdemo-0.1.dev1+g5c2b2543c-py3-none-any.whl
+Successfully built dist/tkc_packdemo-0.1.dev1+g0cbcd0bc2-py3-none-any.whl
 v0.1.0
-Successfully built dist/tkc_packdemo-0.1.1.dev9+g5c2b2543c-py3-none-any.whl
+Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
 ```
 
-**Expect.** The shallow clone prints no tags, so the version is `0.1.dev1+g<sha>`: no error, just wrong. After a full fetch it is `0.1.<n>.dev<k>`; the numbers depend on how far your repo's `main` is past the tag, so yours will differ.
+**Expect.** The shallow clone prints no tags, so the version is `0.1.dev1+g<sha>`: no error, just wrong. After a full fetch it is `0.1.0` when the tag is on your commit, or `0.1.<n>.dev<k>` past it. The sample output above had the tag on `main`'s tip; the sha will differ.
 
 !!! tip "Why it matters"
     This is why the workflows set `fetch-depth: 0`. A shallow release job publishes a wrong version silently.
@@ -181,6 +181,8 @@ cd ../pkgtut-ex
 
 ```text
   --format {json,plain}
+                        output format
+...
 input: 1h30m
 seconds: 5400
 ```

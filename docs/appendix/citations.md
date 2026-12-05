@@ -45,7 +45,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [PEP 517](https://peps.python.org/pep-0517/), [PEP 518](https://peps.python.org/pep-0518/), [PEP 621](https://peps.python.org/pep-0621/): the three standards behind `pyproject.toml`.
 - [PEP 735](https://peps.python.org/pep-0735/): the `dev` dependency group.
 - [PEP 440](https://peps.python.org/pep-0440/): version scheme; [local versions](https://peps.python.org/pep-0440/#local-version-identifiers) must not be accepted by public indexes.
-- [PEP 503](https://peps.python.org/pep-0503/): simple index layout behind `--index` and `--find-links` examples.
+- [PEP 503](https://peps.python.org/pep-0503/): simple index layout behind `--index` examples.
 - [PEP 751](https://peps.python.org/pep-0751/): `pylock.toml` as the portable lock format.
 - [PEP 660](https://peps.python.org/pep-0660/): editable installs.
 - [uv build backend](https://docs.astral.sh/uv/concepts/build-backend/): `uv_build` supports static metadata only.
@@ -62,7 +62,8 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [warehouse issue 18970](https://github.com/pypi/warehouse/issues/18970): open request for GitHub Enterprise Server support.
 - [Gitea configuration cheat sheet](https://docs.gitea.com/administration/config-cheat-sheet): server settings the build refers to.
 - [hatch-vcs](https://github.com/ofek/hatch-vcs): version from git tags, `version-file` hook and `fallback-version`.
-- [pre-commit](https://pre-commit.com/): the hook framework used for local checks.
+- [pre-commit](https://pre-commit.com/): optional hook framework, mentioned but not used here.
+- [Python versions (devguide)](https://devguide.python.org/versions/): 3.15 and 3.10 status behind the CI matrix.
 
 ## Layouts
 
@@ -89,6 +90,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 
 - [PEP 561](https://peps.python.org/pep-0561/): `py.typed` and distributing inline types.
 - [Pyright](https://github.com/microsoft/pyright): Microsoft's open-source checker, the core of Pylance.
+- [Open Source For You, April 2019 (secondary)](https://www.opensourceforu.com/2019/04/microsoft-introduces-open-source-static-type-checker-for-python/): Pyright's open-source release year.
 - [ty 1.0 announcement](https://astral.sh/blog/ty-1.0): stable release on 2026-12-01.
 - [ty on PyPI](https://pypi.org/pypi/ty/json): release dates of 1.0, 1.1 and 1.2.
 
@@ -101,7 +103,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [uv issue 11718](https://github.com/astral-sh/uv/issues/11718): `uv_build` and dynamic versions.
 - [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html) and [src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/): the layout and test-import exercise.
 - [PEP 735](https://peps.python.org/pep-0735/): the dependency-group exercise.
-- [TestPyPI upload endpoint](https://test.pypi.org/legacy/) and [simple index](https://test.pypi.org/simple/): targets of the TestPyPI exercise.
+- [TestPyPI upload endpoint](https://test.pypi.org/legacy/) and [simple index](https://test.pypi.org/simple/): TestPyPI URLs used in the-build's producer example and the exercise 12 side note.
 - [pypiron publish and install guide](https://pypiron.com/guides/publish-install/): the local-index upload and install exercises.
 
 ## Appendix: Ephemeral pypiron
