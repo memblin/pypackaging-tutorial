@@ -1,0 +1,69 @@
+# Gitea Actions notes (apply to every workflow in this directory):
+#   - Gitea reads .gitea/workflows/ and ignores .github/workflows/ when the
+#     former exists (first directory in [actions] WORKFLOW_DIRS wins). GitHub
+#     ignores .gitea/ entirely.
+#   - Actions are pinned by full version tag, not SHA. Gitea resolves `uses:`
+#     through a mirror (DEFAULT_ACTIONS_URL) that may not carry every commit
+#     SHA. zizmor flags this (unpinned-uses); accepted here on purpose.
+#   - runs-on: self-hosted is the maintainer's runner label; it maps to a
+#     debian:13 container. Change it to your own runner's label.
+#   - Gitea has no Pages. This workflow only builds the site, to catch broken
+#     docs on push and pull request. To publish, uncomment the rsync step at the
+#     bottom (same command as CONTRIBUTING.md); set site_url in zensical.toml
+#     to the target URL first.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Honored by newer Gitea for GITEA_TOKEN only; harmless on older releases.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      # Bootstrap: the runner label maps to a bare debian:13 container, which
+      # ships without git or node. actions/checkout and setup-uv need both, and
+      # HTTPS needs ca-certificates. Idempotent: installs only what is missing,
+      # so a runner image that already has them skips apt entirely.
+      - name: Bootstrap container
+        run: |
+          missing=""
+          command -v git >/dev/null || missing="$missing git"
+          command -v node >/dev/null || missing="$missing nodejs"
+          dpkg -s ca-certificates >/dev/null 2>&1 || missing="$missing ca-certificates"
+          if [ -n "$missing" ]; then
+            apt-get update
+            # shellcheck disable=SC2086  # splitting the package list is intended
+            apt-get install -y --no-install-recommends $missing
+          fi
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # zizmor: ignore[unpinned-uses]
+        with:
+          enable-cache: false
+      # --only-group docs: install just zensical from the lock, not the project.
+      - run: uv run --locked --only-group docs zensical build --clean
+
+      # Deploy over SSH. Needs the secrets DOCS_SSH_KEY (private key),
+      # DOCS_HOST and DOCS_PATH, and rsync + openssh-client in the container
+      # (add them to the bootstrap step). Trailing slash on site/ copies the
+      # contents; --delete removes pages that no longer exist.
+      #
+      # - name: Deploy with rsync
+      #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      #   env:
+      #     DOCS_SSH_KEY: ${{ secrets.DOCS_SSH_KEY }}
+      #     DOCS_HOST: ${{ secrets.DOCS_HOST }}
+      #     DOCS_PATH: ${{ secrets.DOCS_PATH }}
+      #   run: |
+      #     install -m 700 -d ~/.ssh
+      #     printf '%s\n' "$DOCS_SSH_KEY" > ~/.ssh/id_deploy
+      #     chmod 600 ~/.ssh/id_deploy
+      #     ssh-keyscan "$DOCS_HOST" >> ~/.ssh/known_hosts
+      #     rsync -avz --delete -e "ssh -i ~/.ssh/id_deploy" site/ "$DOCS_HOST:$DOCS_PATH"

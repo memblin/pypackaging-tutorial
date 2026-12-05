@@ -1,0 +1,64 @@
+# Gitea Actions notes (apply to every workflow in this directory):
+#   - Gitea reads .gitea/workflows/ and ignores .github/workflows/ when the
+#     former exists (first directory in [actions] WORKFLOW_DIRS wins). GitHub
+#     ignores .gitea/ entirely.
+#   - Actions are pinned by full version tag, not SHA. Gitea resolves `uses:`
+#     through a mirror (DEFAULT_ACTIONS_URL) that may not carry every commit
+#     SHA. zizmor flags this (unpinned-uses); accepted here on purpose.
+#   - runs-on: self-hosted is the maintainer's runner label; it maps to a
+#     debian:13 container. Change it to your own runner's label.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Honored by newer Gitea for GITEA_TOKEN only; harmless on older releases.
+permissions:
+  contents: read
+
+jobs:
+  # One job on purpose: build, check and test-wheel share the dist/ directory,
+  # so no artifact passing (and no dependence on Gitea's upload/download-artifact
+  # support, which varies by version).
+  ci:
+    runs-on: self-hosted
+    steps:
+      # Bootstrap: the runner label maps to a bare debian:13 container, which
+      # ships without git or node. actions/checkout and setup-uv need both, and
+      # HTTPS needs ca-certificates. Idempotent: installs only what is missing,
+      # so a runner image that already has them skips apt entirely.
+      - name: Bootstrap container
+        run: |
+          missing=""
+          command -v git >/dev/null || missing="$missing git"
+          command -v node >/dev/null || missing="$missing nodejs"
+          dpkg -s ca-certificates >/dev/null 2>&1 || missing="$missing ca-certificates"
+          if [ -n "$missing" ]; then
+            apt-get update
+            # shellcheck disable=SC2086  # splitting the package list is intended
+            apt-get install -y --no-install-recommends $missing
+          fi
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
+        with:
+          # hatch-vcs needs tags; a shallow clone gives a 0.1.dev... version.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # zizmor: ignore[unpinned-uses]
+        with:
+          # Avoids hashFiles-based cache keys; hashFiles support varies by
+          # Gitea version (older releases return an empty string).
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
+      - run: uv run pytest --cov
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      # Test the built wheel, not the source tree (src layout: the source is
+      # not importable from the repo root, so only the wheel can satisfy imports).
+      #   --isolated    throwaway environment, ignore the project .venv
+      #   --no-project  do not install this project from source
+      - run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest
