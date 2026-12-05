@@ -32,11 +32,11 @@ color = [
 ]
 
 [project.scripts]
-packdemo = "tkc_packdemo.cli:main"
+packdemo = "tkc.packdemo.cli:main"
 
 [project.entry-points."tkc_packdemo.formatters"]
-plain = "tkc_packdemo.formatters:plain"
-json = "tkc_packdemo.formatters:json"
+plain = "tkc.packdemo.formatters:plain"
+json = "tkc.packdemo.formatters:json"
 
 [project.urls]
 # GHE_HOST is a placeholder; see CONTRIBUTING.md "Before the first push"
@@ -62,14 +62,14 @@ docs = [
 source = "vcs"
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/tkc_packdemo/_version.py"
+version-file = "src/tkc/packdemo/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tkc_packdemo"]
+packages = ["src/tkc"]
 
 [tool.ruff]
 line-length = 88
-exclude = ["src/tkc_packdemo/_version.py"]  # generated
+exclude = ["src/tkc/packdemo/_version.py"]  # generated
 force-exclude = true
 
 [tool.ruff.lint]
@@ -81,6 +81,8 @@ select = ["E", "W", "F", "I", "UP", "B", "PLC", "PLE", "PLR", "PLW"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

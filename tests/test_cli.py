@@ -2,7 +2,7 @@ import importlib.metadata
 
 import pytest
 
-from tkc_packdemo.cli import main
+from tkc.packdemo.cli import main
 
 
 def test_version(capsys: pytest.CaptureFixture[str]) -> None:

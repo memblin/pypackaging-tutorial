@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from tkc_packdemo.core import load_units, parse_duration
+from tkc.packdemo.core import load_units, parse_duration
 
 
 @pytest.mark.parametrize(

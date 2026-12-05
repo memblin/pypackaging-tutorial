@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `main`: the canonical setup (src layout, hatchling + hatch-vcs).
+> You are on `layout/namespace`: a PEP 420 namespace package, `import tkc.packdemo`. Compare with `git diff main..layout/namespace`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a

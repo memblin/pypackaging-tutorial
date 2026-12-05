@@ -1,4 +1,4 @@
-from tkc_packdemo import formatters
+from tkc.packdemo import formatters
 
 
 def test_plain() -> None:
