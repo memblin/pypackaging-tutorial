@@ -5,8 +5,11 @@
 #   - Actions are pinned by full version tag, not SHA. Gitea resolves `uses:`
 #     through a mirror (DEFAULT_ACTIONS_URL) that may not carry every commit
 #     SHA. zizmor flags this (unpinned-uses); accepted here on purpose.
-#   - runs-on: self-hosted is the maintainer's runner label; it maps to a
-#     debian:13 container. Change it to your own runner's label.
+#   - runs-on: vm is the maintainer's runner label (AlmaLinux 10 VMs running
+#     act_runner); change it to yours. `container:` pins the job image to
+#     debian:13 so the workflow, not the runner config, decides the
+#     environment. act_runner honors it only for docker-mode labels
+#     (e.g. `vm:docker://...`); a `vm:host` label runs on the VM directly.
 #   - No trusted publishing: Gitea has no PyPI OIDC trust and does not support
 #     the id-token permission. `environment:` is ignored too. Publishing uses
 #     a personal access token instead.
@@ -33,9 +36,11 @@ permissions:
 
 jobs:
   release:
-    runs-on: self-hosted
+    runs-on: vm
+    container:
+      image: docker.io/library/debian:13
     steps:
-      # Bootstrap: the runner label maps to a bare debian:13 container with no
+      # Bootstrap: the job runs in a bare debian:13 container with no
       # git, curl or node. actions/checkout and setup-uv are node24 actions and
       # act_runner runs them with the container's own `node`; Debian 13's apt
       # nodejs is v20, on which setup-uv crashes at load. So: apt for the basics,
