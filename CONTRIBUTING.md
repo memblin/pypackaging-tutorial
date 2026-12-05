@@ -86,7 +86,7 @@ Merge, not rebase: these branches are public and readers have them checked out. 
 
 One-time checklist.
 
-- [ ] Replace `GHE_HOST` everywhere: `grep -rn GHE_HOST`.
+- [ ] Replace `GHE_HOST` everywhere: `grep -rn GHE_HOST`. Run it on every branch: `layout/workspace` also has it in `packages/*/pyproject.toml`.
 - [ ] Set `site_url` in `zensical.toml`.
 - [ ] Set the Pages source to "GitHub Actions".
 - [ ] Set the `PUBLISH_URL` variable and the `PUBLISH_USERNAME` / `PUBLISH_PASSWORD` secrets if you want tag releases to publish.

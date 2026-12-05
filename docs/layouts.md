@@ -3,11 +3,10 @@
 Each variant is a permanent branch; its diff from `main` is the lesson.
 
 ```console
-$ git switch layout/flat        # or any branch below
-$ git diff main..layout/flat
+$ git diff main..origin/layout/flat    # origin/<branch> works in a fresh clone
 ```
 
-Tip: if your local `main` is ahead of a variant, `git diff main...<branch>` (three
+Tip: if your local `main` is ahead of a variant, `git diff main...origin/<branch>` (three
 dots) diffs from the merge base and hides `main`'s newer commits.
 
 | Branch | Import path | Use it when |
@@ -22,7 +21,7 @@ dots) diffs from the merge base and hides `main`'s newer commits.
 
 ### `layout/flat`
 
-`git diff main..layout/flat`
+`git diff main..origin/layout/flat`
 
 The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; four paths follow:
 
@@ -57,7 +56,7 @@ discussion picks no side; pytest's
 
 ### `layout/namespace`
 
-`git diff main..layout/namespace`
+`git diff main..origin/layout/namespace`
 
 The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
 `src/tkc/__init__.py`. The distribution name and the entry-point group
@@ -113,7 +112,7 @@ Exercise 8 adds a second distribution into `tkc`.
 
 ### `layout/workspace`
 
-`git diff main..layout/workspace`
+`git diff main..origin/layout/workspace`
 
 Two packages, one lock:
 
@@ -170,7 +169,7 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true 
 | Sources don't ship | `[tool.uv.sources]` is uv-only. The cli wheel says `Requires-Dist: tkc-packdemo-core>=0.1.0`, exactly the `dependencies` string. |
 | hatch-vcs `root` | Resolved from the member's directory, so every member reads the repo's tags ([hatch-vcs](https://github.com/ofek/hatch-vcs)). |
 | `cache-keys` | Per member: uv reads it from each member's `pyproject.toml`. |
-| Build | Plain `uv build` at a virtual root fails; `uv build --all-packages` builds both. |
+| Build | `uv build --all-packages` builds both. Plain `uv build` at the virtual root does not build the members: with no `[build-system]` it falls back to legacy setuptools and writes `unknown-0.0.0`. |
 
 !!! warning "Test both wheels with one glob each"
     `--with dist/*.whl` expands to `--with cli.whl core.whl`: only the first file
@@ -181,7 +180,7 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true 
 $ uv run --isolated --no-project --with dist/tkc_packdemo_core-*.whl \
     --with dist/tkc_packdemo_cli-*.whl --with pytest pytest
 ...
-21 passed in 0.13s
+============================== 21 passed in 0.13s ==============================
 ```
 
 **Pinning `cli` to `core`.** hatchling can't write the tag-derived version into
@@ -210,7 +209,7 @@ Exercise 9 walks the edit-without-reinstall loop.
 
 ### `contrast/uv-build-static`
 
-`git diff main..contrast/uv-build-static`
+`git diff main..origin/contrast/uv-build-static`
 
 `uv_build`, a static version, no hatch tables or `_version.py`; `__version__`
 comes from `importlib.metadata.version("tkc-packdemo")`.

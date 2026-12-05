@@ -21,7 +21,7 @@ one. See [`contrast/uv-build-static`](layouts.md#contrastuv-build-static).
 
 Steps 1–6 build a bare scaffold in a scratch directory. It has no `LICENSE`,
 extras, or data; step 5 shows this repo's wheel. To follow with the full code,
-`git clone` this repo and run steps 4–6 there.
+`git clone` this repo and run steps 5–6 there (after `git switch --detach v0.1.0`).
 
 **1. Scaffold.** `--build-backend` implies `--package` (src layout, a console script).
 
@@ -108,13 +108,13 @@ $ unzip -l dist/*.whl
       520  02-02-2020 00:00   tkc_packdemo/_version.py
 ...
        41  02-02-2020 00:00   tkc_packdemo/data/units.json
-     2145  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/METADATA
+     2203  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/METADATA
        87  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/WHEEL
       152  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/entry_points.txt
     11358  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/licenses/LICENSE
       977  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/RECORD
 ...
-$ unzip -p dist/*.whl '*/METADATA' | grep -E '^(Requires|Provides|License)'
+$ unzip -p dist/*.whl '*/METADATA' | grep -E '^(Requires|Provides|License-)'
 License-Expression: Apache-2.0
 License-File: LICENSE
 Requires-Python: >=3.11
@@ -157,7 +157,7 @@ reject. Only tags publish.
 
 | Table | What it does |
 |---|---|
-| `[build-system]` | PEP 518. What a frontend installs into an isolated env to build, and which PEP 517 backend to call. `hatchling>=1.27` emits core metadata 2.4 (PEP 639 license fields) by default. |
+| `[build-system]` | PEP 518. What a frontend installs into an isolated env to build, and which PEP 517 backend to call. `hatchling>=1.27` writes PEP 639 license fields (core metadata 2.4+; see [hatchling history](https://hatch.pypa.io/latest/history/hatchling/)). |
 | `[project]` | PEP 621 core metadata. `name` can never be dynamic; `version` is, via `dynamic = ["version"]`. |
 | `description`, `readme`, `authors`, `keywords`, `classifiers` | Index-page metadata. `readme` becomes the long description. Classifiers are searchable labels; installers ignore them. |
 | `license`, `license-files` | PEP 639: an SPDX expression plus the files to ship. Shows up as `License-Expression` and `dist-info/licenses/LICENSE`. No `License ::` classifiers. |
@@ -318,7 +318,8 @@ CI's `test-wheel` job tests the wheel, not `src/`:
 $ rm -rf dist && uv build
 $ uv run --isolated --no-project --with dist/*.whl --with pytest pytest
 ...
-21 passed in 0.13s
+...
+============================== 21 passed in 0.13s ==============================
 ```
 
 `--no-project` skips the editable install and src layout keeps the source off

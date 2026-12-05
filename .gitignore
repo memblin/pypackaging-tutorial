@@ -1,7 +1,7 @@
 .remember/**
 pypackaging-tutorial-prompt.md
 
-# local-only / LLM working files (never committed)
+# local-only working files (never committed)
 .llm/
 .superpowers/
 
