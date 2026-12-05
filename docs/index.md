@@ -4,7 +4,9 @@ Enough Python packaging to get started, and no more. Not an exhaustive survey: a
 
 Each concept names the standard behind it (a [PEP](https://peps.python.org/) or a [PyPA specification](https://packaging.python.org/en/latest/specifications/)), so you can check the claim yourself.
 
-## The path (about 3.5 hours)
+## The path (about 3 hours)
+
+About 3 hours; budget 3.5 if you do every exercise.
 
 | Page | Minutes |
 |---|---|
