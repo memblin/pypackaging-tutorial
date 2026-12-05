@@ -11,7 +11,7 @@ $ sudo pip install requests
 $ pip install --break-system-packages requests
 ```
 
-**Why it bites:** The OS package manager and pip share one site-packages and overwrite each other. [PEP 668](https://peps.python.org/pep-0668/) exists because this can "outright break the entire underlying operating system". Current Debian, Ubuntu and Fedora Pythons refuse, and system tools depend on that interpreter.
+**Why it bites:** The OS package manager and pip share one site-packages and overwrite each other. [PEP 668](https://peps.python.org/pep-0668/) exists because this can "outright break the entire underlying operating system". Current Debian and Ubuntu Pythons refuse (the demo below is Debian 13), and system tools depend on that interpreter.
 
 **Do instead:** Use a virtual environment, `uv run`, or `uv tool install` for command-line tools. See [the mental model](../mental-model.md).
 
