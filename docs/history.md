@@ -10,8 +10,8 @@ You will meet every era below in real repositories. Dates are the year of first 
 | 2004 | setuptools and eggs (Phillip Eby), with `easy_install` bundled; declarative `setup.cfg` came later | Dependencies, entry points, `.egg` |
 | 2007 | virtualenv (Ian Bicking), first release 2007-09-14 | Per-project environments |
 | 2008 | pip, first release 2008-10-28 | Replaces `easy_install` |
-| 2012 | Wheels, [PEP 427](https://peps.python.org/pep-0427/) (created 2012-09-20, accepted 2013-02-16) | Install by unpacking, no `setup.py` run |
 | 2011-2012 | `venv` in the stdlib, [PEP 405](https://peps.python.org/pep-0405/) (created 2011-06-13; shipped in Python 3.3) | Built-in virtualenv |
+| 2012 | Wheels, [PEP 427](https://peps.python.org/pep-0427/) (created 2012-09-20, accepted 2013-02-16) | Install by unpacking, no `setup.py` run |
 | 2016 | [PEP 518](https://peps.python.org/pep-0518/): `[build-system]` in `pyproject.toml` | Build dependencies declared, not assumed |
 | 2017 | [PEP 517](https://peps.python.org/pep-0517/) backend hooks (created 2015-09-30, accepted 2017) | Any backend, not just setuptools |
 | 2015-2020 | flit (2015), pipenv (2017), poetry (2018), pdm (2020) | First alternatives to setuptools + pip |
@@ -43,7 +43,7 @@ You will meet every era below in real repositories. Dates are the year of first 
 | `*.egg-info/`, `.egg` | setuptools build debris / pre-wheel format | `*.dist-info/` in wheels; ignore in git |
 | `python setup.py install` / `develop` / `sdist` | Legacy install and build commands | `pip install .` / `uv sync` / `uv build` |
 | `pip install -e .` | Editable install ([PEP 660](https://peps.python.org/pep-0660/)) | Still valid; `uv sync` does it for the project |
-| Hand-edited `__version__ = "1.2.3"` | Version drifts from tags | hatch-vcs: tag `v0.1.0` is the version |
+| Hand-edited `__version__ = "1.2.3"`, or a committed `_version.py` | Version drifts from tags | hatch-vcs: tag `v0.1.0` is the version |
 | `setuptools_scm` config | Same idea, setuptools plugin | hatch-vcs wraps it for hatchling |
 | `uv_build` in `build-system` | uv's own backend, static versions only | Choice, see [The build](the-build.md) |
 | `pylock.toml` | Standard lockfile ([PEP 751](https://peps.python.org/pep-0751/)) | Interchange format; `uv.lock` is uv-specific |
