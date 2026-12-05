@@ -1,3 +1,141 @@
 # Citations
 
-Draft: content lands in a later commit.
+Sources the guide relies on, grouped by page. All links were checked on 2026-12-05 and returned HTTP 200.
+
+## Home
+
+- [Python Enhancement Proposals](https://peps.python.org/): index of the PEPs the guide cites.
+- [PyPA specifications](https://packaging.python.org/en/latest/specifications/): the packaging standards the guide follows.
+- [uv documentation](https://docs.astral.sh/uv/): the tool the build is driven by.
+
+## The mental model
+
+- [PEP 517](https://peps.python.org/pep-0517/): build frontend and backend interface.
+- [PEP 518](https://peps.python.org/pep-0518/): the `[build-system]` table.
+- [Source distribution format](https://packaging.python.org/en/latest/specifications/source-distribution-format/): what an sdist contains.
+- [Binary distribution format](https://packaging.python.org/en/latest/specifications/binary-distribution-format/): what a wheel contains.
+- [PEP 427](https://peps.python.org/pep-0427/): original wheel format proposal.
+- [Entry points specification](https://packaging.python.org/en/latest/specifications/entry-points/): how `[project.scripts]` becomes a command.
+- [PEP 503](https://peps.python.org/pep-0503/): the simple repository API that indexes serve.
+- [Core metadata specification](https://packaging.python.org/en/latest/specifications/core-metadata/): the `METADATA` fields in a wheel.
+- [PEP 735](https://peps.python.org/pep-0735/): dependency groups are not shipped in metadata.
+
+## How we got here
+
+- [PyPA history](https://www.pypa.io/en/latest/history/): dated timeline of distutils, setuptools, virtualenv, pip and wheels.
+- [What's new in Python 2.0](https://docs.python.org/3/whatsnew/2.0.html): distutils enters the standard library.
+- [What's new in Python 3.12](https://docs.python.org/3/whatsnew/3.12.html): distutils removed; setuptools no longer pre-installed.
+- [Setuptools changelog](https://setuptools.pypa.io/en/latest/history.html): `easy_install` removal.
+- [PEP 405](https://peps.python.org/pep-0405/): `venv` in the standard library.
+- [PEP 621](https://peps.python.org/pep-0621/): the standard `[project]` table.
+- [PEP 660](https://peps.python.org/pep-0660/): editable installs through backends.
+- [PEP 668](https://peps.python.org/pep-0668/): externally managed environments.
+- [PEP 632](https://peps.python.org/pep-0632/): distutils deprecation.
+- [PEP 723](https://peps.python.org/pep-0723/): inline script metadata.
+- [PEP 639](https://peps.python.org/pep-0639/): SPDX license expressions.
+- [PEP 751](https://peps.python.org/pep-0751/): the `pylock.toml` lock format.
+- [pylock.toml specification](https://packaging.python.org/en/latest/specifications/pylock-toml/): the lock file format as specified.
+- [Is setup.py deprecated?](https://packaging.python.org/en/latest/discussions/setup-py-deprecated/): replacements for each `python setup.py` command.
+- [hatchling history](https://hatch.pypa.io/latest/history/hatchling/): hatchling release dates.
+- [pip on PyPI](https://pypi.org/pypi/pip/json): first-release date of pip.
+- [uv on PyPI](https://pypi.org/pypi/uv/json): first-release date of uv.
+
+## The opinionated build
+
+- [PEP 517](https://peps.python.org/pep-0517/), [PEP 518](https://peps.python.org/pep-0518/), [PEP 621](https://peps.python.org/pep-0621/): the three standards behind `pyproject.toml`.
+- [PEP 735](https://peps.python.org/pep-0735/): the `dev` dependency group.
+- [PEP 440](https://peps.python.org/pep-0440/): version scheme; [local versions](https://peps.python.org/pep-0440/#local-version-identifiers) must not be accepted by public indexes.
+- [PEP 503](https://peps.python.org/pep-0503/): simple index layout behind `--index` and `--find-links` examples.
+- [PEP 751](https://peps.python.org/pep-0751/): `pylock.toml` as the portable lock format.
+- [PEP 660](https://peps.python.org/pep-0660/): editable installs.
+- [uv build backend](https://docs.astral.sh/uv/concepts/build-backend/): `uv_build` supports static metadata only.
+- [uv issue 11718](https://github.com/astral-sh/uv/issues/11718): the static-metadata limitation, stated by the uv maintainers.
+- [uv project init](https://docs.astral.sh/uv/concepts/projects/init/): `uv_build` is the default backend for packaged projects.
+- [uv: dynamic metadata](https://docs.astral.sh/uv/concepts/cache/#dynamic-metadata): cache behaviour with dynamic versions.
+- [uv: building and publishing](https://docs.astral.sh/uv/guides/package/): `uv build` and `uv publish`.
+- [uv settings reference](https://docs.astral.sh/uv/reference/settings/): `publish-url` and `trusted-publishing`.
+- [pip install reference](https://pip.pypa.io/en/stable/cli/pip_install/): `--index-url` and `--extra-index-url` behaviour.
+- [PyPI help: file name reuse](https://pypi.org/help/#file-name-reuse): why a deleted file name cannot be re-uploaded.
+- [PyPI trusted publishers](https://docs.pypi.org/trusted-publishers/): the OIDC publishing model.
+- [Adding a trusted publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/): configuring the publisher on PyPI.
+- [Using a trusted publisher](https://docs.pypi.org/trusted-publishers/using-a-publisher/): short-lived tokens in a publish job.
+- [warehouse issue 18970](https://github.com/pypi/warehouse/issues/18970): open request for GitHub Enterprise Server support.
+- [Gitea configuration cheat sheet](https://docs.gitea.com/administration/config-cheat-sheet): server settings the build refers to.
+- [hatch-vcs](https://github.com/ofek/hatch-vcs): version from git tags, `version-file` hook and `fallback-version`.
+- [pre-commit](https://pre-commit.com/): the hook framework used for local checks.
+
+## Layouts
+
+- [src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/): PyPA's trade-offs and import shadowing.
+- [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html): recommends the `src` layout.
+- [PEP 420](https://peps.python.org/pep-0420/): implicit namespace packages.
+- [Packaging namespace packages](https://packaging.python.org/en/latest/guides/packaging-namespace-packages/): building namespace packages.
+- [Salt extensions](https://docs.saltproject.io/en/master/topics/development/salt_extensions.html): real-world `saltext.<name>` namespace.
+- [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/): the workspace layout variant.
+- [hatch-vcs](https://github.com/ofek/hatch-vcs): versioning in the dynamic-version variant.
+- [uv build backend](https://docs.astral.sh/uv/concepts/build-backend/): the `uv_build` variant.
+
+## Alternatives
+
+- [Tool recommendations](https://packaging.python.org/en/latest/guides/tool-recommendations/): PyPA's list of backends and tools; stale on Poetry and uv.
+- [Poetry 2.0.0 announcement](https://python-poetry.org/blog/announcing-poetry-2.0.0/): Poetry gains `[project]` support.
+- [Zensical](https://zensical.org/): the docs generator this site uses.
+- [Zensical announcement](https://squidfunk.github.io/mkdocs-material/blog/2025/11/05/zensical/): maintainer source for Zensical replacing Material for MkDocs and MkDocs being unmaintained.
+- [pypistats](https://pypistats.org/): download counts; per-package pages for [Sphinx](https://pypistats.org/packages/sphinx), [MkDocs](https://pypistats.org/packages/mkdocs), [mkdocs-material](https://pypistats.org/packages/mkdocs-material) and [Zensical](https://pypistats.org/packages/zensical).
+- [mkdocs on PyPI](https://pypi.org/pypi/mkdocs/json): 1.6.1 release date.
+- [About the Python documentation](https://docs.python.org/3/about.html): CPython's docs are built with Sphinx.
+
+## Type checkers
+
+- [PEP 561](https://peps.python.org/pep-0561/): `py.typed` and distributing inline types.
+- [Pyright](https://github.com/microsoft/pyright): Microsoft's open-source checker, the core of Pylance.
+- [ty 1.0 announcement](https://astral.sh/blog/ty-1.0): stable release on 2026-12-01.
+- [ty on PyPI](https://pypi.org/pypi/ty/json): release dates of 1.0, 1.1 and 1.2.
+
+## Exercises
+
+- [uv: building and publishing](https://docs.astral.sh/uv/guides/package/): `uv build`, `uv publish` and index options used in the publish exercises.
+- [uv settings reference](https://docs.astral.sh/uv/reference/settings/): `publish-url` and `trusted-publishing`.
+- [PEP 440](https://peps.python.org/pep-0440/#local-version-identifiers): local versions, behind the version exercises.
+- [PyPI help: file name reuse](https://pypi.org/help/#file-name-reuse): the re-upload error.
+- [uv issue 11718](https://github.com/astral-sh/uv/issues/11718): `uv_build` and dynamic versions.
+- [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html) and [src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/): the layout and test-import exercise.
+- [PEP 735](https://peps.python.org/pep-0735/): the dependency-group exercise.
+- [TestPyPI upload endpoint](https://test.pypi.org/legacy/) and [simple index](https://test.pypi.org/simple/): targets of the TestPyPI exercise.
+- [pypiron publish and install guide](https://pypiron.com/guides/publish-install/): the local-index upload and install exercises.
+
+## Appendix: Ephemeral pypiron
+
+- [pypiron](https://pypiron.com/): the throwaway package index the page runs.
+- [pypiron configuration reference](https://pypiron.com/reference/configuration/): `PYPIRON_*` settings and credentials.
+- [pypiron publish and install guide](https://pypiron.com/guides/publish-install/): publishing to and installing from the index.
+- [PyPI](https://pypi.org): the upstream index pypiron mirrors.
+
+## Appendix: Anti-patterns
+
+- [PEP 668](https://peps.python.org/pep-0668/) and the [externally managed environments specification](https://packaging.python.org/en/latest/specifications/externally-managed-environments/): why `pip install` fails on distro Pythons.
+- [install_requires vs requirements files](https://packaging.python.org/en/latest/discussions/install-requires-vs-requirements/): abstract vs concrete dependencies.
+- [pip user guide](https://pip.pypa.io/en/stable/user_guide/): requirements files are pip arguments, not metadata.
+- [PEP 735](https://peps.python.org/pep-0735/) and [PEP 751](https://peps.python.org/pep-0751/): standard replacements for dev and lock requirements files.
+- [Is setup.py deprecated?](https://packaging.python.org/en/latest/discussions/setup-py-deprecated/): what replaces `python setup.py`.
+- [pip build-system behaviour](https://pip.pypa.io/en/stable/reference/build-system/): the legacy fallback when `[build-system]` is missing.
+- [Writing your pyproject.toml](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/): `[build-system]` should always be present.
+- [src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/) and [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html): why tests should run against the installed package.
+- [Trusted publishers security model](https://docs.pypi.org/trusted-publishers/security-model/): why short-lived tokens beat stored API tokens.
+- [PyPI in 2025: a year in review](https://blog.pypi.org/posts/2025-12-31-pypi-2025-in-review/): trusted publishing adoption.
+- [warehouse issue 18970](https://github.com/pypi/warehouse/issues/18970): GitHub Enterprise Server support request.
+- [Setuptools changelog](https://setuptools.pypa.io/en/latest/history.html): `easy_install` removal.
+
+## Tools
+
+- [uv](https://docs.astral.sh/uv/): environments, locking, build and publish.
+- [Hatch and hatchling](https://hatch.pypa.io/latest/): the build backend.
+- [hatch-vcs](https://github.com/ofek/hatch-vcs): git-tag versioning plugin for hatchling.
+- [Zensical](https://zensical.org/docs/get-started/): the docs site generator.
+- [pytest](https://docs.pytest.org/en/stable/): the test runner.
+- [ruff](https://docs.astral.sh/ruff/): linter and formatter.
+- [mypy](https://mypy.readthedocs.io/en/stable/): the type checker used here.
+- [ty](https://docs.astral.sh/ty/): Astral's type checker.
+- [pypiron](https://pypiron.com/): the ephemeral package index; see its [configuration](https://pypiron.com/reference/configuration/) and [publish and install](https://pypiron.com/guides/publish-install/) guides.
+- [Gitea Actions](https://docs.gitea.com/usage/actions/overview): the CI system; see also [act_runner](https://docs.gitea.com/usage/actions/act-runner) and the [GitHub Actions comparison](https://docs.gitea.com/usage/actions/comparison).
+- [Gitea PyPI registry](https://docs.gitea.com/usage/packages/pypi): the built-in package index.
