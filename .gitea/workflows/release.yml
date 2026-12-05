@@ -35,21 +35,36 @@ jobs:
   release:
     runs-on: self-hosted
     steps:
-      # Bootstrap: the runner label maps to a bare debian:13 container, which
-      # ships without git or node. actions/checkout and setup-uv need both, and
-      # HTTPS needs ca-certificates. Idempotent: installs only what is missing,
-      # so a runner image that already has them skips apt entirely.
+      # Bootstrap: the runner label maps to a bare debian:13 container with no
+      # git, curl or node. actions/checkout and setup-uv are node24 actions and
+      # act_runner runs them with the container's own `node`; Debian 13's apt
+      # nodejs is v20, on which setup-uv crashes at load. So: apt for the basics,
+      # then the official Node 24 tarball (SHA256-verified) into /usr/local.
+      # Idempotent: each part is skipped when already satisfied, so a runner
+      # image with Node >= 24 and git skips all of it.
       - name: Bootstrap container
         run: |
-          missing=""
-          command -v git >/dev/null || missing="$missing git"
-          command -v node >/dev/null || missing="$missing nodejs"
-          dpkg -s ca-certificates >/dev/null 2>&1 || missing="$missing ca-certificates"
-          if [ -n "$missing" ]; then
+          need=""
+          command -v git >/dev/null || need="$need git"
+          command -v curl >/dev/null || need="$need curl"
+          command -v xz >/dev/null || need="$need xz-utils"
+          dpkg -s ca-certificates >/dev/null 2>&1 || need="$need ca-certificates"
+          if [ -n "$need" ]; then
             apt-get update
             # shellcheck disable=SC2086  # splitting the package list is intended
-            apt-get install -y --no-install-recommends $missing
+            apt-get install -y --no-install-recommends $need
           fi
+          node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+          if [ "$node_major" -lt 24 ]; then
+            arch=$(uname -m); case "$arch" in x86_64) arch=x64;; aarch64) arch=arm64;; esac
+            base=https://nodejs.org/dist/latest-v24.x
+            file=$(curl -fsSL "$base/SHASUMS256.txt" | awk -v a="linux-$arch.tar.xz" '$2 ~ a"$" {print $2}')
+            curl -fsSLO "$base/$file"
+            curl -fsSL "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -
+            tar -xJf "$file" -C /usr/local --strip-components=1
+            rm -f "$file"
+          fi
+          node --version
       - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
         with:
           fetch-depth: 0
@@ -69,9 +84,13 @@ jobs:
           PUBLISH_USER: ${{ vars.GITEA_PACKAGES_USER }}
           PUBLISH_TOKEN: ${{ secrets.GITEA_PACKAGES_TOKEN }}
         run: | # zizmor: ignore[use-trusted-publishing]
-          if [ -z "$PUBLISH_TOKEN" ] || [ -z "$PUBLISH_USER" ]; then
-            echo "Skipping publish: secret GITEA_PACKAGES_TOKEN and/or variable GITEA_PACKAGES_USER is not set."
+          if [ -z "$PUBLISH_TOKEN" ] && [ -z "$PUBLISH_USER" ]; then
+            echo "Skipping publish: secret GITEA_PACKAGES_TOKEN and variable GITEA_PACKAGES_USER are not set."
             exit 0
+          fi
+          if [ -z "$PUBLISH_TOKEN" ] || [ -z "$PUBLISH_USER" ]; then
+            echo "::error::Set both secret GITEA_PACKAGES_TOKEN and variable GITEA_PACKAGES_USER, or neither."
+            exit 1
           fi
           uv publish \
             --publish-url "$SERVER_URL/api/packages/$OWNER/pypi" \
