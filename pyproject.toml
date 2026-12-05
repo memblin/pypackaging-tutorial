@@ -84,3 +84,8 @@ files = ["src", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
+
+[tool.uv]
+# Rebuild the editable install when the commit or tags change, so the
+# hatch-vcs version in metadata and _version.py stay in sync with git.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
