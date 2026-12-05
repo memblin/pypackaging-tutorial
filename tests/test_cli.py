@@ -27,4 +27,4 @@ def test_bad_duration(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["nope"])
     assert exc.value.code == 2
-    assert "error" in capsys.readouterr().err
+    assert "packdemo: error: invalid duration: 'nope'" in capsys.readouterr().err

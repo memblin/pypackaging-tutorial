@@ -16,6 +16,7 @@ def load_units() -> dict[str, int]:
 
 @functools.cache
 def _pattern() -> re.Pattern[str]:
+    # Accepted unit order = key order of data/units.json (largest first).
     # One optional <digits><unit> pair per unit, in the file's (descending) order,
     # so each unit appears at most once and out-of-order input fails to match.
     pairs = "".join(f"(?:([0-9]+){re.escape(unit)})?" for unit in load_units())
