@@ -1,10 +1,11 @@
 # Layouts
 
-Each variant is a permanent branch; its diff from `main` is the lesson.
+Each variant is a permanent branch; its diff is the lesson. Three dots show only
+what the branch changed since it left `main`:
 
 ```console
 $ git switch layout/flat        # or any branch below
-$ git diff main..layout/flat
+$ git diff main...layout/flat
 ```
 
 | Branch | Import path | Use it when |
@@ -19,11 +20,10 @@ $ git diff main..layout/flat
 
 ### `layout/flat`
 
-`git diff main..layout/flat`
+`git diff main...layout/flat`
 
-The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; three paths follow:
+The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; four paths follow:
 
-<!-- TODO after Task 12: verify against branch -->
 ```diff
  [tool.hatch.build.hooks.vcs]
 -version-file = "src/tkc_packdemo/_version.py"
@@ -36,30 +36,31 @@ The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; three paths follo
  [tool.ruff]
 -exclude = ["src/tkc_packdemo/_version.py"]  # generated
 +exclude = ["tkc_packdemo/_version.py"]  # generated
+...
+ [tool.mypy]
+-files = ["src", "tests"]
++files = ["tkc_packdemo", "tests"]
 ```
 
-**Shadowing.** Python puts the current (or script) directory first on
-`sys.path`. In a flat layout, anything started from the repo root (`python -c`,
-`python -m pytest`, a REPL) imports the source directory, not the installed
-package, so tests pass even when the wheel is missing a file. With `src/`, the
-root has no importable package; code must be installed to import. PyPA's
+**Shadowing.** Python puts the current directory first on `sys.path`, so in a
+flat layout anything started from the repo root (`python -c`, `python -m pytest`)
+imports the source tree, not the installed package: tests pass even when the wheel
+lacks a file. With `src/`, code must be installed to import. PyPA's
 [src vs flat](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
-discussion picks no side: src "helps prevent accidental usage of the
-in-development copy of the code", at the cost that nothing runs uninstalled. pytest's
+discussion picks no side; pytest's
 [good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html)
-"strongly" suggest src. Exercise 7 in [Exercises](exercises.md) breaks a flat
-wheel and shows which test run notices.
+"strongly" suggest src. [Exercise](exercises.md) 7 breaks a flat wheel.
 
 ## Namespace packages
 
 ### `layout/namespace`
 
-`git diff main..layout/namespace`
+`git diff main...layout/namespace`
 
 The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
-`src/tkc/__init__.py`. The distribution name stays `tkc-packdemo`.
+`src/tkc/__init__.py`. The distribution name and the entry-point group
+(`tkc_packdemo.formatters`) stay the same.
 
-<!-- TODO after Task 12: verify against branch -->
 ```diff
  [project.scripts]
 -packdemo = "tkc_packdemo.cli:main"
@@ -82,20 +83,26 @@ The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
  [tool.ruff]
 -exclude = ["src/tkc_packdemo/_version.py"]  # generated
 +exclude = ["src/tkc/packdemo/_version.py"]  # generated
+...
+ [tool.mypy]
+ files = ["src", "tests"]
++mypy_path = "src"
++explicit_package_bases = true
 ```
+
+mypy needs both keys: with no `src/tkc/__init__.py` it can't derive module names
+from directories, so it names them relative to `src`.
 
 A directory on `sys.path` with no `__init__.py` is a
 [PEP 420](https://peps.python.org/pep-0420/) implicit namespace package: Python
-merges every `tkc/` it finds into one `tkc` namespace. So `tkc-packdemo`
-can ship `tkc/packdemo/` and another distribution can ship `tkc/otherdemo/`, and
-both import. If any one of them ships `tkc/__init__.py`, `tkc` becomes a regular
+merges every `tkc/` it finds into one `tkc` namespace. So `tkc-packdemo` ships `tkc/packdemo/`, another distribution ships
+`tkc/otherdemo/`, and both import. The built wheel has no `tkc/__init__.py`. If any one of them ships `tkc/__init__.py`, `tkc` becomes a regular
 package, the merge stops, and installers overwrite each other's copy. Nobody owns
 the namespace directory. See PyPA's
 [namespace packages guide](https://packaging.python.org/en/latest/guides/packaging-namespace-packages/).
 
-Real-world example: Salt extensions are separately versioned packages imported as
-`saltext.<name>` (`saltext.vault` comes from the `saltext-vault` repo) and
-installed with `salt-pip`
+In the wild: Salt extensions are separately versioned packages imported as
+`saltext.<name>` (`saltext.vault` from the `saltext-vault` repo)
 ([Salt docs](https://docs.saltproject.io/en/master/topics/development/salt_extensions.html)).
 
 Exercise 8 adds a second distribution into `tkc`.
@@ -104,33 +111,38 @@ Exercise 8 adds a second distribution into `tkc`.
 
 ### `layout/workspace`
 
-`git diff main..layout/workspace`
+`git diff main...layout/workspace`
 
-Two packages in one repo, one lock:
+Two packages, one lock:
 
 ```text
-pyproject.toml              # virtual root: no [build-system], never built
-uv.lock                     # one lock for every member
-packages/core/pyproject.toml  -> tkc-packdemo-core (tkc_packdemo_core: core, data, formatters)
-packages/cli/pyproject.toml   -> tkc-packdemo-cli  (tkc_packdemo_cli: CLI, script, entry points)
+pyproject.toml          # virtual root: no [build-system], no [project]
+uv.lock                 # one lock for both members
+packages/core/          # tkc-packdemo-core: core, data, formatters + their entry points
+packages/cli/           # tkc-packdemo-cli: CLI, `packdemo` script, `color` extra
 ```
 
-The root holds the workspace, the `dev` group, and tool config:
+The root holds the workspace, shared groups, and tool config:
 
-<!-- TODO after Task 12: verify against branch -->
 ```toml
-# pyproject.toml (root)
+# pyproject.toml (root), abridged
 [tool.uv.workspace]
 members = ["packages/*"]
+
+[dependency-groups]
+dev = ["mypy>=2.4.1", "pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.6"]
 ```
 
-Each member is a hatchling + hatch-vcs project. The `cli` member:
+Each member is a full hatchling + hatch-vcs project with its own `README.md` and
+`LICENSE` copy: hatchling rejects a `readme` outside the member, and uv won't
+unpack an sdist whose `LICENSE` symlinks out. The `cli` member, abridged:
 
-<!-- TODO after Task 12: verify against branch -->
 ```toml
 # packages/cli/pyproject.toml
 [project]
-dependencies = ["tkc-packdemo-core"]
+name = "tkc-packdemo-cli"
+dynamic = ["version"]
+dependencies = ["tkc-packdemo-core>=0.1.0"]
 
 [tool.uv.sources]
 tkc-packdemo-core = { workspace = true }
@@ -144,38 +156,68 @@ version-file = "src/tkc_packdemo_cli/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tkc_packdemo_cli"]
-```
 
-What to know:
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+```
 
 | Topic | Behavior |
 |---|---|
 | Shared lock | `uv lock` resolves all members together into one `uv.lock` ([uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/)). Members can't disagree on a dependency version. |
 | `{ workspace = true }` | `cli` uses the local `core`, installed editable. Change `core`, and `cli` sees it with no reinstall. |
-| Sources don't ship | `[tool.uv.sources]` is uv-only and is dropped at build time. The wheel's `Requires-Dist` is the plain string in `dependencies`. `uv build --no-sources` checks the build without the workspace. |
-| hatch-vcs `root` | Members live below the repo root, so set `root` to the repo root through `raw-options` ([hatch-vcs](https://github.com/ofek/hatch-vcs)). |
-| Build all | `uv build --all-packages` builds every member into `dist/`. |
-| Pinning members | With dynamic versions you can't write `core==<this version>` statically. Give `cli` a range on `core` (for example `>=0.1`) and release them together. |
-| One tag vs per-package tags | One `v*` tag versions every member identically: simple, but every release ships every member. Per-package tags (`core-v0.2.0`) need a `tag-pattern` per member and a release workflow per package. Start with one tag. |
+| Sources don't ship | `[tool.uv.sources]` is uv-only. The cli wheel says `Requires-Dist: tkc-packdemo-core>=0.1.0`, exactly the `dependencies` string. |
+| hatch-vcs `root` | Resolved from the member's directory, so every member reads the repo's tags ([hatch-vcs](https://github.com/ofek/hatch-vcs)). |
+| `cache-keys` | Per member: uv reads it from each member's `pyproject.toml`. |
+| Build | Plain `uv build` at a virtual root fails; `uv build --all-packages` builds both. |
 
-Exercise 9 walks the edit-without-reinstall loop and the `Requires-Dist`.
+!!! warning "Test both wheels with one glob each"
+    `--with dist/*.whl` expands to `--with cli.whl core.whl`: only the first file
+    is a `--with`, so uv looks for `tkc-packdemo-core` on the **index**. Today that
+    fails; once someone publishes that name, it silently installs theirs.
+
+```console
+$ uv run --isolated --no-project --with dist/tkc_packdemo_core-*.whl \
+    --with dist/tkc_packdemo_cli-*.whl --with pytest pytest
+...
+21 passed in 0.13s
+```
+
+**Pinning `cli` to `core`.** hatchling can't write the tag-derived version into
+`dependencies`, so pick one:
+
+| Specifier | Good | Bad |
+|---|---|---|
+| `>=0.1.0` (this branch) | Never unresolvable. | A user can pair new `cli` with old `core`; bump the bound when `cli` needs new `core` API. |
+| `>=0.1.0,<0.2` | Blocks cross-minor mixing. | Breaks lockstep tags: tag `v0.2.0` without editing it and `cli` 0.2.0 rejects `core` 0.2.0. |
+| `==` own version | True lockstep. | Needs a build plugin (e.g. `hatch-dependency-coversion`, alpha, untested here). |
+
+**One tag or per-package tags.** One `v*` tag versions both members identically:
+simple, but a core-only fix republishes `cli`. Per-package tags (`core-v0.3.0`)
+need two settings in every member, or `core-v0.3.0` versions `cli` as 0.3.0 too:
+
+```toml
+raw-options = { root = "../..", tag_regex = "^core-v(?P<version>.+)$", git_describe_command = "git describe --dirty --tags --long --match core-v*" }
+```
+
+Dev versions stay repo-wide, and release workflows must map tag prefixes to
+`uv build --package`. Start with one tag.
+
+Exercise 9 walks the edit-without-reinstall loop.
 
 ## Static versions
 
 ### `contrast/uv-build-static`
 
-`git diff main..contrast/uv-build-static`
+`git diff main...contrast/uv-build-static`
 
-The backend becomes `uv_build`, the version becomes static, and the hatch tables
-and `_version.py` hook go away. `__version__` comes from
-`importlib.metadata.version("tkc-packdemo")`.
+`uv_build`, a static version, no hatch tables or `_version.py`; `__version__`
+comes from `importlib.metadata.version("tkc-packdemo")`.
 
-<!-- TODO after Task 12: verify against branch -->
 ```diff
  [build-system]
 -requires = ["hatchling>=1.27", "hatch-vcs"]
 -build-backend = "hatchling.build"
-+requires = ["uv_build>=0.13.13,<0.14"]
++requires = ["uv_build>=0.13.9,<0.14.0"]
 +build-backend = "uv_build"
 
  [project]
@@ -191,37 +233,36 @@ and `_version.py` hook go away. `__version__` comes from
 -
 -[tool.hatch.build.targets.wheel]
 -packages = ["src/tkc_packdemo"]
+...
+-[tool.uv]
+-cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 ```
 
-`uv_build` is the default backend for `uv init`; it finds `src/<name>/` on its own,
-so no wheel config is needed. The upper bound is deliberate: uv's docs pin it
-to the current minor ([build backend](https://docs.astral.sh/uv/concepts/build-backend/)).
+The range is what `uv init` writes: the installed uv as the floor, the next minor
+as the cap ([build backend](https://docs.astral.sh/uv/concepts/build-backend/)).
+`uv_build` finds `src/tkc_packdemo/` on its own, data and `py.typed` included.
 It accepts static metadata only. Put `dynamic = ["version"]` back and build:
-
-<!-- TODO after Task 12: verify against branch -->
 
 ```console
 $ uv build
 Building source distribution...
-Error: Invalid metadata format in: pyproject.toml
-
-Caused by:
-    TOML parse error at line 5, column 1
-      |
-    5 | [project]
-      | ^^^^^^^^^
-    missing field `version`
-...
+error: Failed to build `/tmp/pkgtut-static-exp`
+  cause: Invalid metadata format in: pyproject.toml
+  cause: TOML parse error at line 5, column 1
+           |
+         5 | [project]
+           | ^^^^^^^^^
+         missing field `version`
 ```
 
-The error doesn't mention `dynamic`; it means "I need a literal version." With a
-static version, uv bumps it for you, editing `pyproject.toml` and re-syncing:
+The error never mentions `dynamic`; it wants a literal version. `uv version`
+edits that literal and re-syncs:
 
 ```console
+$ uv version
+tkc-packdemo 0.1.0
 $ uv version --bump minor
-...
 tkc-packdemo 0.1.0 => 0.2.0
 ```
 
-You trade the "only tags publish" safety net for one fewer dependency. Exercise 10
-runs both commands.
+You trade the "only tags publish" safety net for one fewer dependency.
