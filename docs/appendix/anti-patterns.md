@@ -52,7 +52,7 @@ Or a frozen `requirements.txt` that a `setup.py` reads as the dependency list.
 **Try it:** this repo ships a range, and the lock stays home.
 
 ```console
-$ uv build && unzip -p dist/*.whl '*/METADATA' | grep -E 'Requires-Dist|Provides-Extra'
+$ rm -rf dist && uv build && unzip -p dist/*.whl '*/METADATA' | grep -E 'Requires-Dist|Provides-Extra'
 Provides-Extra: color
 Requires-Dist: rich>=15.0.0; extra == 'color'
 ```
