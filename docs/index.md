@@ -45,4 +45,4 @@ git switch main
 ```
 
 !!! note
-    `uv sync` also installs the `dev` dependency group; `docs` is opt-in (`--group docs`). See [CONTRIBUTING.md](https://GHE_HOST/memblin/pypackaging-tutorial/src/branch/main/CONTRIBUTING.md) for previewing this site.
+    `uv sync` also installs the `dev` dependency group; `docs` is opt-in (`--group docs`). See [CONTRIBUTING.md](https://GHE_HOST/memblin/pypackaging-tutorial/blob/main/CONTRIBUTING.md) for previewing this site.

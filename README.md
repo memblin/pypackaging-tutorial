@@ -21,7 +21,7 @@ engineering work. About 3 hours. For Python engineers who have never packaged.
 ```sh
 git clone <this repo> && cd pypackaging-tutorial
 uv sync && uv run packdemo --version
-git diff main..layout/flat    # each branch's diff is its lesson
+git diff main..origin/layout/flat    # each branch's diff is its lesson
 ```
 
 Licensed under Apache-2.0.
