@@ -1,12 +1,14 @@
 # Layouts
 
-Each variant is a permanent branch; its diff is the lesson. Three dots show only
-what the branch changed since it left `main`:
+Each variant is a permanent branch; its diff from `main` is the lesson.
 
 ```console
 $ git switch layout/flat        # or any branch below
-$ git diff main...layout/flat
+$ git diff main..layout/flat
 ```
+
+Tip: if your local `main` is ahead of a variant, `git diff main...<branch>` (three
+dots) diffs from the merge base and hides `main`'s newer commits.
 
 | Branch | Import path | Use it when |
 |---|---|---|
@@ -20,7 +22,7 @@ $ git diff main...layout/flat
 
 ### `layout/flat`
 
-`git diff main...layout/flat`
+`git diff main..layout/flat`
 
 The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; four paths follow:
 
@@ -55,7 +57,7 @@ discussion picks no side; pytest's
 
 ### `layout/namespace`
 
-`git diff main...layout/namespace`
+`git diff main..layout/namespace`
 
 The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
 `src/tkc/__init__.py`. The distribution name and the entry-point group
@@ -111,7 +113,7 @@ Exercise 8 adds a second distribution into `tkc`.
 
 ### `layout/workspace`
 
-`git diff main...layout/workspace`
+`git diff main..layout/workspace`
 
 Two packages, one lock:
 
@@ -208,7 +210,7 @@ Exercise 9 walks the edit-without-reinstall loop.
 
 ### `contrast/uv-build-static`
 
-`git diff main...contrast/uv-build-static`
+`git diff main..contrast/uv-build-static`
 
 `uv_build`, a static version, no hatch tables or `_version.py`; `__version__`
 comes from `importlib.metadata.version("tkc-packdemo")`.
