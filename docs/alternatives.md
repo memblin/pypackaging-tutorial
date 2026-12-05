@@ -22,14 +22,14 @@ Everything here is a reasonable choice that this repo did not make.
 
 ## Docs site
 
-This site is built with [Zensical](https://zensical.org/), from the team behind Material for MkDocs. Per that team's [announcement](https://squidfunk.github.io/mkdocs-material/blog/2025/11/05/zensical/), it is the next-generation static site generator meant to replace Material for MkDocs and to succeed MkDocs; it reads an existing `mkdocs.yml`. They also call MkDocs unmaintained since August 2024 (the last 1.x release, 1.6.1, is dated 2024-08-30 on PyPI). .
+This site is built with [Zensical](https://zensical.org/), from the team behind Material for MkDocs. Per that team's [announcement](https://squidfunk.github.io/mkdocs-material/blog/2025/11/05/zensical/), it is the next-generation static site generator meant to replace Material for MkDocs and to succeed MkDocs; it reads an existing `mkdocs.yml`. They also call MkDocs unmaintained since August 2024 (the last 1.x release, 1.6.1, is dated 2024-08-30 on PyPI).
 
 The three most-used Python-community docs tools by [pypistats](https://pypistats.org/) downloads, last 30 days as of 2026-12-05 (CI traffic inflates all of these; read as ordering, not users):
 
 | Rank | Tool | Downloads (30 days) |
 |---|---|---|
 | 1 | Sphinx | 19.9M |
-| 2 | MkDocs (+ Material, its theme, counted together) | 18.0M (`mkdocs`), 16.4M (`mkdocs-material`) |
+| 2 | MkDocs, ranked together with its theme Material | 18.0M for `mkdocs` alone; `mkdocs-material` (16.4M) is the theme layered on top, so do not sum them |
 | 3 | Zensical | 3.0M |
 
 | Tool | Ecosystem | Still a good choice when |

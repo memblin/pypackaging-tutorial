@@ -4,7 +4,7 @@ Enough Python packaging to get started, and no more. Not an exhaustive survey: a
 
 Each concept names the standard behind it (a [PEP](https://peps.python.org/) or a [PyPA specification](https://packaging.python.org/en/latest/specifications/)), so you can check the claim yourself.
 
-## The path (about 3 hours)
+## The path (about 3.5 hours)
 
 | Page | Minutes |
 |---|---|
@@ -35,7 +35,7 @@ Each branch is one lesson; its diff against `main` is the lesson.
 | `contrast/uv-build-static` | uv's own `uv_build` backend with a static version |
 
 ```sh
-git clone <this repo> && cd pypackaging-tutorial
+git clone https://GHE_HOST/memblin/pypackaging-tutorial.git && cd pypackaging-tutorial
 uv sync && uv run packdemo --version
 git switch layout/flat
 git diff main..layout/flat    # read the diff, then come back
