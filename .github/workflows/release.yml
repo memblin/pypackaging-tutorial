@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Publishing target
+# -----------------
+# The target is generic: any index that accepts uploads (PyPI, TestPyPI, or a
+# third-party / self-hosted index such as Gitea packages or pypiron).
+#   vars.PUBLISH_URL        repo variable: the upload URL
+#   secrets.PUBLISH_USERNAME / PUBLISH_PASSWORD
+# For PyPI-style API tokens the username is literally __token__ and the
+# password is the token. They map to UV_PUBLISH_URL / _USERNAME / _PASSWORD,
+# which `uv publish` reads. If PUBLISH_URL is unset the publish job exits with
+# a message instead of failing, so tag pushes on a fresh clone stay green.
+#
+# Why secrets and not trusted publishing
+# --------------------------------------
+# This repo runs on GitHub Enterprise Server. PyPI and TestPyPI trusted
+# publishing (OIDC) only trusts github.com, so a GHES-hosted workflow cannot
+# use it and credentials must be stored as secrets. GHES runners may also have
+# no route to the public internet at all, which is one reason an internal index
+# is common.
+#
+# Trusted publishing is the preferred method when the repo lives on github.com:
+# no long-lived token to leak or rotate. To switch, configure a trusted
+# publisher on PyPI (owner, repo, workflow file name, environment), then change
+# the publish job as follows:
+#   1. add   environment: pypi
+#   2. add   permissions: { id-token: write }   (job level; contents: read stays)
+#   3. delete the UV_PUBLISH_USERNAME / UV_PUBLISH_PASSWORD env entries
+#   4. run   uv publish --trusted-publishing always
+# `always` makes the upload fail loudly if OIDC is unavailable, instead of
+# silently falling back to a missing credential. See the commented-out
+# publish-pypi job at the bottom.
+#
+# Pins: see the note in ci.yml about SHA pinning and GHES.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # hatch-vcs needs tags; a shallow clone gives a wrong version.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Release builds do not read or write the cache: a poisoned cache must
+          # not be able to influence what we publish.
+          enable-cache: false
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to the configured index
+        env:
+          UV_PUBLISH_URL: ${{ vars.PUBLISH_URL }}
+          UV_PUBLISH_USERNAME: ${{ secrets.PUBLISH_USERNAME }}
+          UV_PUBLISH_PASSWORD: ${{ secrets.PUBLISH_PASSWORD }}
+        run: | # zizmor: ignore[use-trusted-publishing]
+          if [ -z "$UV_PUBLISH_URL" ]; then
+            echo "::notice::Skipping publish: repository variable PUBLISH_URL is not set."
+            exit 0
+          fi
+          # Generic index with a password secret, by design (GHES: no OIDC; see above).
+          uv publish dist/*
+
+  # Real PyPI via trusted publishing (github.com only; see the block above).
+  # One-time setup on pypi.org: Account > Publishing > add a (pending) trusted
+  # publisher with this owner/repo, workflow file "release.yml", and environment
+  # "pypi". Then create a GitHub environment named "pypi" (add required
+  # reviewers if you want a manual gate), and uncomment:
+  #
+  # publish-pypi:
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   environment: pypi
+  #   permissions:
+  #     id-token: write   # lets the job request the OIDC token PyPI verifies
+  #   steps:
+  #     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+  #       with:
+  #         enable-cache: false
+  #     - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+  #       with:
+  #         name: dist
+  #         path: dist/
+  #     - run: uv publish --trusted-publishing always dist/*
