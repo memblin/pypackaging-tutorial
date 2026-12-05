@@ -1,0 +1,99 @@
+# Gitea Actions notes (apply to every workflow in this directory):
+#   - Gitea reads .gitea/workflows/ and ignores .github/workflows/ when the
+#     former exists (first directory in [actions] WORKFLOW_DIRS wins). GitHub
+#     ignores .gitea/ entirely.
+#   - Actions are pinned by full version tag, not SHA. Gitea resolves `uses:`
+#     through a mirror (DEFAULT_ACTIONS_URL) that may not carry every commit
+#     SHA. zizmor flags this (unpinned-uses); accepted here on purpose.
+#   - runs-on: self-hosted is the maintainer's runner label; it maps to a
+#     debian:13 container. Change it to your own runner's label.
+#   - No trusted publishing: Gitea has no PyPI OIDC trust and does not support
+#     the id-token permission. `environment:` is ignored too. Publishing uses
+#     a personal access token instead.
+#   - GITEA_TOKEN cannot publish to its own repository's package registry, so
+#     the token must be a PAT.
+#
+# One-time setup:
+#   1. Create a PAT with the write:package scope (Settings > Applications).
+#   2. Store it as the repo secret GITEA_PACKAGES_TOKEN.
+#   3. Store the PAT owner's username as the repo variable GITEA_PACKAGES_USER.
+#      Not gitea.repository_owner: when the owner is an organisation, that is
+#      the org name, which is not a login and fails authentication. The owner
+#      only belongs in the URL path.
+# Gitea refuses to re-publish an existing name+version; delete it first.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Honored by newer Gitea for GITEA_TOKEN only; harmless on older releases.
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: self-hosted
+    steps:
+      # Bootstrap: the runner label maps to a bare debian:13 container with no
+      # git, curl or node. actions/checkout and setup-uv are node24 actions and
+      # act_runner runs them with the container's own `node`; Debian 13's apt
+      # nodejs is v20, on which setup-uv crashes at load. So: apt for the basics,
+      # then the official Node 24 tarball (SHA256-verified) into /usr/local.
+      # Idempotent: each part is skipped when already satisfied, so a runner
+      # image with Node >= 24 and git skips all of it.
+      - name: Bootstrap container
+        run: |
+          need=""
+          command -v git >/dev/null || need="$need git"
+          command -v curl >/dev/null || need="$need curl"
+          command -v xz >/dev/null || need="$need xz-utils"
+          dpkg -s ca-certificates >/dev/null 2>&1 || need="$need ca-certificates"
+          if [ -n "$need" ]; then
+            apt-get update
+            # shellcheck disable=SC2086  # splitting the package list is intended
+            apt-get install -y --no-install-recommends $need
+          fi
+          node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+          if [ "$node_major" -lt 24 ]; then
+            arch=$(uname -m); case "$arch" in x86_64) arch=x64;; aarch64) arch=arm64;; esac
+            base=https://nodejs.org/dist/latest-v24.x
+            file=$(curl -fsSL "$base/SHASUMS256.txt" | awk -v a="linux-$arch.tar.xz" '$2 ~ a"$" {print $2}')
+            curl -fsSLO "$base/$file"
+            curl -fsSL "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -
+            tar -xJf "$file" -C /usr/local --strip-components=1
+            rm -f "$file"
+          fi
+          node --version
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # zizmor: ignore[unpinned-uses]
+        with:
+          enable-cache: false
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest
+      # github.* is Gitea's documented alias for gitea.* (same values); actionlint
+      # only knows the github context, so the alias keeps static checks clean.
+      - name: Publish to the Gitea package registry
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          OWNER: ${{ github.repository_owner }}
+          PUBLISH_USER: ${{ vars.GITEA_PACKAGES_USER }}
+          PUBLISH_TOKEN: ${{ secrets.GITEA_PACKAGES_TOKEN }}
+        run: | # zizmor: ignore[use-trusted-publishing]
+          if [ -z "$PUBLISH_TOKEN" ] && [ -z "$PUBLISH_USER" ]; then
+            echo "Skipping publish: secret GITEA_PACKAGES_TOKEN and variable GITEA_PACKAGES_USER are not set."
+            exit 0
+          fi
+          if [ -z "$PUBLISH_TOKEN" ] || [ -z "$PUBLISH_USER" ]; then
+            echo "::error::Set both secret GITEA_PACKAGES_TOKEN and variable GITEA_PACKAGES_USER, or neither."
+            exit 1
+          fi
+          uv publish \
+            --publish-url "$SERVER_URL/api/packages/$OWNER/pypi" \
+            --username "$PUBLISH_USER" \
+            --password "$PUBLISH_TOKEN" \
+            dist/*
