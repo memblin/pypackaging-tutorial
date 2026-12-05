@@ -1,0 +1,49 @@
+[project]
+site_name = "Python Packaging: Then and Now"
+site_description = "One reliable Python packaging setup (uv, hatchling, hatch-vcs, src layout), plus enough history to recognize everything else."
+# Placeholder. Change per deployment target (GitHub Pages URL vs. rsync host):
+# instant navigation and the 404 page depend on it. A sub-path must be included.
+site_url = "https://GHE_HOST/pages/memblin/pypackaging-tutorial/"
+repo_url = "https://GHE_HOST/memblin/pypackaging-tutorial"
+repo_name = "memblin/pypackaging-tutorial"
+edit_uri = "edit/main/docs/"
+
+nav = [
+  { "Home" = "index.md" },
+  { "The mental model" = "mental-model.md" },
+  { "How we got here" = "history.md" },
+  { "The opinionated build" = "the-build.md" },
+  { "Layouts" = "layouts.md" },
+  { "Alternatives" = "alternatives.md" },
+  { "Type checkers" = "type-checkers.md" },
+  { "Exercises" = "exercises.md" },
+  { "Appendix" = [
+    { "Ephemeral pypiron" = "appendix/ephemeral-pypiron.md" },
+    { "Anti-patterns" = "appendix/anti-patterns.md" },
+    { "Citations" = "appendix/citations.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
