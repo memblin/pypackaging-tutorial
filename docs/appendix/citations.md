@@ -94,7 +94,22 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 
 ## Exercises
 
-Sources for the exercises are added with the exercises page.
+- [uv: building and publishing](https://docs.astral.sh/uv/guides/package/): `uv build`, `uv publish` and index options used in the publish exercises.
+- [uv settings reference](https://docs.astral.sh/uv/reference/settings/): `publish-url` and `trusted-publishing`.
+- [PEP 440](https://peps.python.org/pep-0440/#local-version-identifiers): local versions, behind the version exercises.
+- [PyPI help: file name reuse](https://pypi.org/help/#file-name-reuse): the re-upload error.
+- [uv issue 11718](https://github.com/astral-sh/uv/issues/11718): `uv_build` and dynamic versions.
+- [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html) and [src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/): the layout and test-import exercise.
+- [PEP 735](https://peps.python.org/pep-0735/): the dependency-group exercise.
+- [TestPyPI upload endpoint](https://test.pypi.org/legacy/) and [simple index](https://test.pypi.org/simple/): targets of the TestPyPI exercise.
+- [pypiron publish and install guide](https://pypiron.com/guides/publish-install/): the local-index upload and install exercises.
+
+## Appendix: Ephemeral pypiron
+
+- [pypiron](https://pypiron.com/): the throwaway package index the page runs.
+- [pypiron configuration reference](https://pypiron.com/reference/configuration/): `PYPIRON_*` settings and credentials.
+- [pypiron publish and install guide](https://pypiron.com/guides/publish-install/): publishing to and installing from the index.
+- [PyPI](https://pypi.org): the upstream index pypiron mirrors.
 
 ## Appendix: Anti-patterns
 
