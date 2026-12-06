@@ -233,7 +233,7 @@ Gotchas:
   NOT allow" them. The private test index in
   [exercise 12](exercises.md#12-publish-and-consume) accepted both
   `0.1.1.dev1+g<sha>` and a dirty `.d<date>` build. Tags-only publishing is your
-  policy: the release workflow's `v*` trigger.
+  policy: the release template's `v*` trigger.
 - **Dev uploads don't reach users by default.** `uv add` from that index still
   picked `0.1.0`: installers skip pre-releases (`.devN`) unless asked (PEP 440).
 
@@ -256,7 +256,7 @@ publish:
     - run: uv publish --trusted-publishing always
 ```
 
-`always` fails loudly without OIDC. `release.yml` has the job, commented out.
+`always` fails loudly without OIDC. The release template has the job, commented out.
 
 ## Details that bite
 
@@ -328,13 +328,18 @@ $ uv run --isolated --no-project --with dist/*.whl --with pytest pytest
 ### CI layout
 
 `.github/workflows/ci.yml`: lint, tests on Python 3.11–3.15, build plus
-`twine check`, `test-wheel`. Actions are SHA-pinned. `release.yml` publishes `v*`
-tags to `vars.PUBLISH_URL`.
+`twine check`, `test-wheel`. Actions are SHA-pinned. `docs.yml` deploys this site.
+
+This repo publishes nothing: its tags only version the tutorial. Release
+workflows for *your* project are templates in `examples/`, outside the
+directories CI reads, so they never run here. `examples/workflows/release.yml`
+builds on `v*` tags and publishes to `vars.PUBLISH_URL` with stored secrets.
 
 **Gitea** reads `.gitea/workflows/` and then ignores `.github/workflows/`
 ([`WORKFLOW_DIRS`](https://docs.gitea.com/administration/config-cheat-sheet));
-GitHub ignores `.gitea/`. No OIDC, so `.gitea/workflows/release.yml` publishes to
-the Gitea registry with a PAT. One-time setup:
+GitHub ignores `.gitea/`. Gitea has no OIDC, so the Gitea template
+(`examples/gitea-workflows/release.yml`) publishes to the Gitea registry with a
+PAT. One-time setup in your project:
 
 1. Create a PAT with the `write:package` scope.
 2. Store it as the repo secret `GITEA_PACKAGES_TOKEN`.
@@ -360,7 +365,8 @@ friends before each commit; CI stays the gate.
    config from this repo's `pyproject.toml`; set `dynamic = ["version"]`, the
    `version-file` path, the wheel `packages`, and gitignore `_version.py`.
 3. `uv add --dev pytest pytest-cov ruff mypy`.
-4. Copy `.github/workflows/` (or `.gitea/workflows/`); set `PUBLISH_URL` and the
-   publish secrets.
+4. Copy `.github/workflows/ci.yml` (or `.gitea/workflows/ci.yml`). To publish on
+   tags, add the matching release template from `examples/` and set its
+   variables and secrets.
 5. `git tag -a v0.1.0 -m v0.1.0 && rm -rf dist && uv build`, and check the
    version in the file names.
