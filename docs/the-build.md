@@ -131,7 +131,7 @@ $ unzip -l dist/*.whl
       520  02-02-2020 00:00   tkc_packdemo/_version.py
 ...
        41  02-02-2020 00:00   tkc_packdemo/data/units.json
-     2203  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/METADATA
+     2311  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/METADATA
        87  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/WHEEL
       152  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/entry_points.txt
     11358  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/licenses/LICENSE
