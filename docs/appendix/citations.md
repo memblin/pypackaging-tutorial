@@ -47,10 +47,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 
 - [PEP 517](https://peps.python.org/pep-0517/), [PEP 518](https://peps.python.org/pep-0518/), [PEP 621](https://peps.python.org/pep-0621/): the three standards behind `pyproject.toml`.
 - [PEP 735](https://peps.python.org/pep-0735/): the `dev` dependency group.
-- [Gitea Actions variables](https://docs.gitea.com/usage/actions/actions-variables): user, organization and repository variables and the `vars` context; holds `PRIVATE_CA_PEM` (Gitea gotcha).
-- [uv: TLS certificates](https://docs.astral.sh/uv/concepts/authentication/certificates/): uv ships its own roots; `SSL_CERT_FILE` points it at a bundle.
-- [Node.js `NODE_EXTRA_CA_CERTS`](https://nodejs.org/api/cli.html#node_extra_ca_certsfile): extra CAs for Node-based actions.
-- [update-ca-certificates(8)](https://manpages.debian.org/stable/ca-certificates/update-ca-certificates.8.en.html): merges `/usr/local/share/ca-certificates` into Debian's bundle.
+- [uv: TLS certificates](https://docs.astral.sh/uv/concepts/authentication/certificates/): uv ships its own roots; `--system-certs` and `SSL_CERT_FILE` switch them.
 - [PEP 440](https://peps.python.org/pep-0440/): version scheme; [local versions](https://peps.python.org/pep-0440/#local-version-identifiers) must not be accepted by public indexes.
 - [Simple repository API](https://packaging.python.org/en/latest/specifications/simple-repository-api/): simple index layout behind `--index` examples.
 - [PEP 751](https://peps.python.org/pep-0751/): `pylock.toml` as the portable lock format.
@@ -63,7 +60,6 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [uv settings reference](https://docs.astral.sh/uv/reference/settings/): `publish-url` and `trusted-publishing`.
 - [pip install reference](https://pip.pypa.io/en/stable/cli/pip_install/): `--index-url` and `--extra-index-url` behaviour.
 - [PyPI help: file name reuse](https://pypi.org/help/#file-name-reuse): why a deleted file name cannot be re-uploaded.
-- [Gitea configuration cheat sheet](https://docs.gitea.com/administration/config-cheat-sheet): server settings the build refers to.
 - [hatch-vcs](https://github.com/ofek/hatch-vcs): version from git tags, `version-file` hook and `fallback-version`.
 - [pre-commit](https://pre-commit.com/): optional hook framework, mentioned but not used here.
 - [Python versions (devguide)](https://devguide.python.org/versions/): 3.15 and 3.10 status behind the CI matrix.
@@ -144,5 +140,3 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [ruff flake8-annotations (`ANN`)](https://docs.astral.sh/ruff/rules/#flake8-annotations-ann): requires annotations, which ty does not enforce.
 - [mypy](https://mypy.readthedocs.io/en/stable/): the most widely deployed checker; exercise 11 compares it with ty.
 - [pypiron](https://pypiron.com/): the ephemeral package index; see its [configuration](https://pypiron.com/reference/configuration/) and [publish and install](https://pypiron.com/guides/publish-install/) guides.
-- [Gitea Actions](https://docs.gitea.com/usage/actions/overview): the CI system; see also [Gitea runner](https://docs.gitea.com/runner/) and the [GitHub Actions comparison](https://docs.gitea.com/usage/actions/comparison).
-- [Gitea PyPI registry](https://docs.gitea.com/usage/packages/pypi): the built-in package index.
