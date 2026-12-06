@@ -59,7 +59,7 @@ build-backend = "hatchling.build"
 ```
 
 Fix three values. `requires-python` comes from the interpreter uv finds on your
-machine (`>=3.13` here, `>=3.12` elsewhere); set the oldest Python CI tests
+machine (`>=3.13` here, `>=3.12` elsewhere); set the oldest Python you test
 (`>=3.11`). `authors` comes from `git config` and becomes public. Rename the
 script: `packdemo = "tkc_packdemo:main"`. Then write the README: `uv init`
 creates `README.md` empty, an empty readme puts no description in `METADATA`,
@@ -97,6 +97,8 @@ at the top of `src/tkc_packdemo/__init__.py` (the `uv init` scaffold has only
 
 ```python
 from tkc_packdemo._version import __version__
+
+__all__ = ["__version__"]  # re-exported; without it ruff flags F401
 ```
 
 **3. Dev tools** go in [PEP 735](https://peps.python.org/pep-0735/) dependency groups.
@@ -120,7 +122,9 @@ Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl
 ```
 
 The wheel is built *from the sdist*, so a file missing from the sdist fails here,
-not on a user's machine.
+not on a user's machine. Stray files are the opposite problem: see
+[untracked files ship](#untracked-files-ship). `git push` doesn't send tags; push
+a release tag with `git push origin v0.1.0`.
 
 **5. Inspect** (this repo's wheel; the scaffold's has six files).
 
@@ -149,6 +153,8 @@ Checking dist/tkc_packdemo-0.1.0.tar.gz: PASSED
 ```
 
 Fixed timestamps make the wheel reproducible. `METADATA` has the `color` extra, not the `dev` group.
+`twine check` only checks that the description is present and renders; it
+doesn't look at which files are inside.
 
 On the scaffold, the `grep` prints only `Requires-Python: >=3.11`: it has no
 license and no extras yet. Add them with `license = "Apache-2.0"` plus a
@@ -176,8 +182,8 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-an
 | `.d20261205` | uncommitted changes, dated |
 
 !!! info "Only tags publish"
-    **Anything not built from a clean tag carries a local label, which public
-    indexes reject. Only tags publish.**
+    **Anything not built from a clean tag carries a local label, which PyPI
+    rejects. Only tags publish.**
 
 ## `pyproject.toml`, table by table
 
@@ -187,8 +193,8 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-an
 | `[project]` | PEP 621 core metadata. `name` can never be dynamic; `version` is, via `dynamic = ["version"]`. |
 | `description`, `readme`, `authors`, `keywords`, `classifiers` | Index-page metadata. `readme` becomes the long description. Classifiers are searchable labels; installers ignore them. |
 | `license`, `license-files` | PEP 639: an SPDX expression plus the files to ship. Shows up as `License-Expression` and `dist-info/licenses/LICENSE`. No `License ::` classifiers. |
-| `requires-python` | Installers refuse the package on older Pythons. Set it to the oldest version CI tests. |
-| `dependencies = []` | Runtime deps, ranges not pins. Zero on purpose. |
+| `requires-python` | Installers refuse the package on older Pythons. Set it to the oldest version you test ([testing the built wheel](#testing-the-built-wheel)). |
+| `dependencies = []` | Runtime deps as ranges, not pins: `uv add` writes a floor (`rich>=15.0.0`); libraries should avoid upper caps. Markers limit a dependency to some environments: `tomli>=2; python_version < "3.11"` ([dependency specifiers](https://packaging.python.org/en/latest/specifications/dependency-specifiers/)). Zero here on purpose. |
 | `[project.optional-dependencies]` | Extras. Ship in metadata; users opt in with `tkc-packdemo[color]`. |
 | `[project.scripts]` | Console scripts: installers generate a `packdemo` executable. |
 | `[project.entry-points."tkc_packdemo.formatters"]` | Plugin registry other distributions can add to; read back with `importlib.metadata.entry_points()`. |
@@ -255,9 +261,10 @@ $ export UV_INDEX_INTERNAL_USERNAME=... UV_INDEX_INTERNAL_PASSWORD=...
 Gotchas:
 
 - **Versions are immutable.** Re-uploading a version is rejected (`409 Conflict ...
-  File already exists`); PyPI never reuses a filename, even after deletion. Tag a new version.
-- **Only PyPI-style indexes reject local versions.** PEP 440: public indexes "MUST
-  NOT allow" them. The private test index in
+  File already exists`); PyPI never reuses a filename, even after deletion. Tag a new version,
+  and yank the bad one ([PEP 592](https://peps.python.org/pep-0592/)): installers then skip it
+  unless it is pinned with `==`.
+- **Only PyPI rejects local versions.** PEP 440: PyPI "MUST NOT allow" them. The private test index in
   [exercise 12](exercises.md#12-publish-and-consume) accepted both
   `0.1.1.dev1+g<sha>` and a dirty `.d<date>` build. Tags-only publishing is your
   policy, not the index's.
@@ -357,6 +364,22 @@ $ uv run --isolated --no-project --with dist/*.whl --with pytest pytest
 
 `--no-project` skips the editable install and src layout keeps the source off
 `sys.path`, so only the wheel is importable. `dist/*.whl` must match one file.
+Add `--python 3.11` to test the `requires-python` floor; uv downloads that
+interpreter if needed.
+
+### Untracked files ship
+
+Hatchling picks files by `.gitignore`, not by what git tracks
+([build configuration](https://hatch.pypa.io/latest/config/build/)). A stray
+`.env` or `notes/` lands in the sdist, a stray module under `src/` in the wheel,
+and the version stays clean: untracked files don't make the tree dirty. `uv init`'s
+`.gitignore` doesn't list `.env`. Build releases from a fresh clone, or list what
+the sdist takes (`pyproject.toml`, the readme and license files are always added):
+
+```toml
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests"]
+```
 
 ### pre-commit
 
@@ -365,10 +388,12 @@ friends before each commit; CI stays the gate.
 
 ## Reuse: start the next project
 
-1. `uv init --package --build-backend hatch <name>`; fix `requires-python` and `authors`.
+1. `uv init --package --build-backend hatch <name>`; fix `requires-python` and `authors`,
+   and write the README (`uv init` leaves it empty).
 2. Copy `[build-system]`, the `[tool.hatch.*]` tables, `[tool.uv]`, and the tool
    config from this repo's `pyproject.toml`; set `dynamic = ["version"]`, the
-   `version-file` path, the wheel `packages`, and gitignore `_version.py`.
+   `version-file` path, the wheel `packages`, and gitignore `_version.py`. Import
+   `__version__` in `__init__.py` if you want it.
 3. `uv add --dev pytest pytest-cov ruff ty`.
 4. `git tag -a v0.1.0 -m v0.1.0 && rm -rf dist && uv build`, and check the
    version in the file names.

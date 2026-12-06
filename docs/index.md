@@ -14,7 +14,7 @@ Each concept names the standard behind it (a [PEP](https://peps.python.org/) or 
 
 ### Core path (about an hour)
 
-Enough to build, version and test this setup, and wire it into CI, in your own project.
+Enough to build, version and test this setup in your own project.
 
 1. [The mental model](mental-model.md): the frontend, backend and installer, and the files that connect them.
 2. [The opinionated build](the-build.md): the setup to copy, table by table.
