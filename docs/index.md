@@ -17,7 +17,7 @@ Enough to build, version and test this setup, and wire it into CI, in your own p
 ### Reference: read when you need it
 
 !!! quote "In a hurry?"
-    Really, don't stop here if you're in a hurry. This is good reference
+    **Really, don't stop here if you are in a hurry.** This is good reference
     information, but it's not must-have information for the Python packaging
     journey if you just need to package something quickly. At most, if you are
     modernizing an older Python package build configuration, the
