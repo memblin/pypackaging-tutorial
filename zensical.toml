@@ -7,6 +7,8 @@ site_url = "https://GHE_HOST/pages/memblin/pypackaging-tutorial/"
 repo_url = "https://GHE_HOST/memblin/pypackaging-tutorial"
 repo_name = "memblin/pypackaging-tutorial"
 edit_uri = "edit/main/docs/"
+# Theme overrides (wider page); paths are relative to docs/.
+extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { "Home" = "index.md" },
