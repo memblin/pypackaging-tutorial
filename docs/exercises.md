@@ -127,13 +127,15 @@ packdemo 0.1.0
 
 ```sh
 W=../wheels/tkc_packdemo-0.1.0-py3-none-any.whl
-uv run --isolated --no-project --with $W python -c "import rich"
+uv run --isolated --no-project --with $W python -c "import rich"   # fails on purpose
 uv run --isolated --no-project --with "tkc-packdemo[color] @ $W" python -c "import rich; print('ok')"
 unzip -p $W '*/METADATA' | grep -E '^(Provides-Extra|Requires-Dist)'
 unzip -p $W '*/METADATA' | grep -ciE 'pytest|ruff|ty>='
 ```
 
 ```text
+Traceback (most recent call last):
+...
 ModuleNotFoundError: No module named 'rich'
 ok
 Provides-Extra: color
