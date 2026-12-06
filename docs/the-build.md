@@ -172,8 +172,6 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-an
     **Anything not built from a clean tag carries a local label, which public
     indexes reject. Only tags publish.**
 
-**7. Publish.** See [Publishing](#publishing).
-
 ## `pyproject.toml`, table by table
 
 | Table | What it does |
