@@ -130,7 +130,7 @@ W=../wheels/tkc_packdemo-0.1.0-py3-none-any.whl
 uv run --isolated --no-project --with $W python -c "import rich"
 uv run --isolated --no-project --with "tkc-packdemo[color] @ $W" python -c "import rich; print('ok')"
 unzip -p $W '*/METADATA' | grep -E '^(Provides-Extra|Requires-Dist)'
-unzip -p $W '*/METADATA' | grep -ciE 'pytest|mypy|ruff'
+unzip -p $W '*/METADATA' | grep -ciE 'pytest|ruff|ty>='
 ```
 
 ```text
@@ -347,31 +347,27 @@ tkc-packdemo 0.1.0 => 0.2.0
 
 ## 11. Swap the type checker
 
-**Goal.** Compare mypy and ty on the same code.
+**Goal.** Compare ty and mypy on the same code.
 
 **Do.**
 
 ```sh
 git switch main
-time uv run mypy
-uv remove --dev mypy && uv add --dev ty
 time uv run ty check
-uv sync --extra color && uv run ty check
-sed -i 's/uv run mypy/uv run ty check/' .github/workflows/ci.yml .gitea/workflows/ci.yml
-git diff --stat
+uv add --dev mypy
+time uv run mypy --strict src tests
+uv sync --extra color && uv run mypy --strict src tests
 git checkout -- . && uv sync
 ```
 
 ```text
-Success: no issues found in 9 source files          # 5.9 s cold
-error[import-not-found]: Cannot resolve imported module `rich`
-  --> src/tkc_packdemo/cli.py:12:10
-...
-Found 1 diagnostic                                  # 0.12 s
-All checks passed!
+All checks passed!                                  # 0.11 s
+src/tkc_packdemo/cli.py:12: error: Cannot find implementation or library stub for module named "rich"  [import-not-found]
+Found 1 error in 1 file (checked 8 source files)    # 4.6 s cold
+Success: no issues found in 8 source files
 ```
 
-**Expect.** ty is about 50 times faster than a cold mypy run. It flags `rich`: not installed in the dev environment, and mypy's coded ignore doesn't silence ty. Installing the extra clears it. Not like for like: mypy runs `strict`, ty ran defaults.
+**Expect.** ty is about 40 times faster than a cold mypy run. mypy flags `rich`: it isn't installed in the dev environment, and `allowed-unresolved-imports` is ty's setting, so mypy ignores it. Installing the extra clears it. Not like for like: mypy ran `strict`, ty has no strict mode (ruff's `ANN` rules enforce annotations instead).
 
 !!! tip "Why it matters"
     The checker is a dev dependency; swapping it touches no shipped metadata.

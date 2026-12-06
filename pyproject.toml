@@ -46,11 +46,11 @@ Issues = "https://GHE_HOST/memblin/pypackaging-tutorial/issues"
 
 [dependency-groups]
 dev = [
-    # populated by `uv add --dev pytest pytest-cov ruff mypy`
-    "mypy>=2.4.1",
+    # populated by `uv add --dev pytest pytest-cov ruff ty`
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "ty>=1.2.0",
 ]
 docs = [
     # populated by `uv add --group docs zensical`
@@ -73,14 +73,20 @@ exclude = ["tkc_packdemo/_version.py"]  # generated
 force-exclude = true
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "UP", "B", "PLC", "PLE", "PLR", "PLW"]
+select = ["E", "W", "F", "I", "UP", "B", "ANN", "PLC", "PLE", "PLR", "PLW"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004"]
 
-[tool.mypy]
-strict = true
-files = ["tkc_packdemo", "tests"]
+[tool.ty.src]
+include = ["tkc_packdemo", "tests"]
+
+[tool.ty.analysis]
+# rich is optional (the `color` extra); cli.py falls back to print without it.
+allowed-unresolved-imports = ["rich"]
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -42,9 +42,9 @@ The package moves from `src/tkc_packdemo/` to `tkc_packdemo/`; four paths follow
 -exclude = ["src/tkc_packdemo/_version.py"]  # generated
 +exclude = ["tkc_packdemo/_version.py"]  # generated
 ...
- [tool.mypy]
--files = ["src", "tests"]
-+files = ["tkc_packdemo", "tests"]
+ [tool.ty.src]
+-include = ["src", "tests"]
++include = ["tkc_packdemo", "tests"]
 ```
 
 **Shadowing.** Python puts the current directory first on `sys.path`, so in a
@@ -88,15 +88,11 @@ The import path becomes `tkc.packdemo`: `src/tkc/packdemo/...` with **no**
  [tool.ruff]
 -exclude = ["src/tkc_packdemo/_version.py"]  # generated
 +exclude = ["src/tkc/packdemo/_version.py"]  # generated
-...
- [tool.mypy]
- files = ["src", "tests"]
-+mypy_path = "src"
-+explicit_package_bases = true
 ```
 
-mypy needs both keys: with no `src/tkc/__init__.py` it can't derive module names
-from directories, so it names them relative to `src`.
+The type checker needs no change: ty resolves `tkc.packdemo` from `src/` even
+though `src/tkc/` has no `__init__.py`. mypy needs `mypy_path = "src"` and
+`explicit_package_bases = true` for the same layout.
 
 A directory on `sys.path` with no `__init__.py` is a
 [PEP 420](https://peps.python.org/pep-0420/) implicit namespace package: Python
@@ -135,7 +131,7 @@ The root holds the workspace, shared groups, and tool config:
 members = ["packages/*"]
 
 [dependency-groups]
-dev = ["mypy>=2.4.1", "pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.6"]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.6", "ty>=1.2.0"]
 ```
 
 Each member is a full hatchling + hatch-vcs project with its own `README.md` and

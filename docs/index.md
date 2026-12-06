@@ -37,7 +37,7 @@ Each page stands alone. Open one when the situation comes up.
 | [How we got here](history.md) | You meet `setup.py`, eggs, `setup.cfg` or other older patterns. |
 | [Layouts](layouts.md) | You need a flat layout, a namespace package, or several packages in one repo. |
 | [Alternatives](alternatives.md) | Someone asks "why not Poetry / PDM / setuptools?" |
-| [Type checkers](type-checkers.md) | You want to swap mypy for ty or Pyright. |
+| [Type checkers](type-checkers.md) | You work on a codebase that uses mypy or Pyright, or want to compare them with ty. |
 | [Exercises](exercises.md) 5–13 | You want hands-on practice with extras, plugins, layouts, publishing and a capstone. |
 
 Times are estimates. Doing every exercise takes a few hours.
