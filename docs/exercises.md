@@ -1,6 +1,6 @@
 # Exercises
 
-Thirteen exercises, about 60 to 75 minutes. They run in order from one clone. Exercise 12 needs the [ephemeral pypiron](appendix/ephemeral-pypiron.md) container.
+Thirteen exercises that run in order from one clone. Setup and exercises 1–4 are the core path; stop there if you're short on time. Exercise 12 needs the [ephemeral pypiron](appendix/ephemeral-pypiron.md) container.
 
 ## Setup
 
