@@ -8,9 +8,10 @@ This file is for people improving the **guide and the demo repo**, not for learn
 |---|---|
 | `docs/` | The guide and exercises. Single source of truth; the README only links to it. |
 | `zensical.toml` | Docs site config. |
-| `src/tkc_packdemo/`, `tests/` | The demo package the guide builds, tests and releases. |
+| `src/tkc_packdemo/`, `tests/` | The demo package the guide builds and tests. It is never published from this repo. |
 | `pyproject.toml`, `uv.lock` | Project metadata, dependency groups, and the lock. |
-| `.github/workflows/`, `.gitea/workflows/` | CI, release and docs workflows for each host. |
+| `.github/workflows/`, `.gitea/workflows/` | CI and docs workflows for each host. |
+| `examples/` | Release-workflow templates for readers' own projects. They never run here. |
 | Branches `layout/*`, `contrast/*` | Permanent variants of `main`, each carrying one change. |
 
 ## 2. Prerequisites
@@ -114,9 +115,7 @@ One-time checklist.
 - [ ] Replace `GHE_HOST` everywhere: `grep -rn GHE_HOST`. Run it on every branch: `layout/workspace` also has it in `packages/*/pyproject.toml`.
 - [ ] Set `site_url` in `zensical.toml`.
 - [ ] Set the Pages source to "GitHub Actions".
-- [ ] Set the `PUBLISH_URL` variable and the `PUBLISH_USERNAME` / `PUBLISH_PASSWORD` secrets if you want tag releases to publish.
 - [ ] Confirm the instance allows `astral-sh/setup-uv` and the Pages actions.
-- [ ] On the Gitea instance (this repo's working remote), set the `GITEA_PACKAGES_USER` repository variable and the `GITEA_PACKAGES_TOKEN` secret. The token is a personal access token with scope `write:package`.
 
 The Gitea remote is where day-to-day work is pushed. The GHE push is a separate, later step:
 
@@ -127,7 +126,9 @@ The Gitea remote is where day-to-day work is pushed. The GHE push is a separate,
 
 ## 10. Releasing
 
-Tags are `vX.Y.Z`, on `main` only. A tag triggers the package release workflows. Docs deploy on every push to `main`.
+Tags are `vX.Y.Z`, on `main` only, and version the tutorial. No workflow runs on a tag and nothing is published: `tkc-packdemo` is a teaching package. Docs deploy on every push to `main`.
+
+Publishing practice belongs to the reader: exercise 12 uploads to an ephemeral pypiron (see the appendix) or another development index. Never publish `tkc-packdemo` to PyPI or TestPyPI.
 
 ## 11. PR checklist
 
