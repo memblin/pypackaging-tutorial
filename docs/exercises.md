@@ -454,7 +454,7 @@ packdemo 0.1.0
 !!! tip "Why it matters"
     Published files are immutable, so every release needs a new version; tag-derived versions give you that.
 
-Side note: the same flow works elsewhere. PyPI and TestPyPI take an API token with username `__token__` (TestPyPI: `--publish-url https://test.pypi.org/legacy/`). The Gitea registry takes a personal access token; see `.gitea/workflows/release.yml`.
+Side note: the same flow works elsewhere. PyPI and TestPyPI take an API token with username `__token__` (TestPyPI: `--publish-url https://test.pypi.org/legacy/`). The Gitea registry takes a personal access token; see the Gitea release template, `examples/gitea-workflows/release.yml`.
 
 ## 13. Capstone
 
