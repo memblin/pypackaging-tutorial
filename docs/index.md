@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-Enough Python packaging to get started, and no more. Not an exhaustive survey: a short history of the patterns you will still meet in the wild, plus a small set of patterns that make packaging predictable. For skilled Python engineers who have never packaged.
+Enough Python packaging to get started, and no more. Not an exhaustive survey: a short history of the patterns you will still meet in the wild, plus a small set of patterns that make packaging predictable. For Python engineers new to packaging, or anyone who wants a refresher.
 
 Each concept names the standard behind it (a [PEP](https://peps.python.org/) or a [PyPA specification](https://packaging.python.org/en/latest/specifications/)), so you can check the claim yourself.
 
