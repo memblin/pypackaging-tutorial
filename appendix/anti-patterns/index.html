@@ -862,7 +862,7 @@
 <h2 id="4-tests-that-only-pass-on-the-source-tree">4. Tests that only pass on the source tree<a class="headerlink" href="#4-tests-that-only-pass-on-the-source-tree" title="Permanent link">&para;</a></h2>
 <p><strong>You see:</strong> a flat layout (<code>mypkg/</code> at the repo root) with <code>pytest</code> run from the root.</p>
 <p><strong>Why it bites:</strong> The current directory comes first on <code>sys.path</code>, so your working copy shadows the installed package. Imports "work in editable installations but not regular installations". A data file missing from the wheel is never noticed, until a user hits it.</p>
-<p><strong>Do instead:</strong> Use the src layout and run tests against an installed wheel, as this repo's <code>test-wheel</code> CI job does. See <a href="../../layouts/">layouts</a>.</p>
+<p><strong>Do instead:</strong> Use the src layout and run tests against an installed wheel, as the last step of this repo's CI does (<code>.gitea/workflows/ci.yml</code>). See <a href="../../layouts/">layouts</a>.</p>
 <p><strong>Source:</strong> <a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/" rel="noopener" target="_blank">src vs flat layout</a>, <a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html" rel="noopener" target="_blank">pytest good practices</a>.</p>
 <p><strong>Try it:</strong> <a href="../../exercises/">exercise 7</a> breaks the wheel on purpose.</p>
 <h2 id="5-long-lived-upload-tokens">5. Long-lived upload tokens<a class="headerlink" href="#5-long-lived-upload-tokens" title="Permanent link">&para;</a></h2>
