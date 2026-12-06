@@ -47,7 +47,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 
 - [PEP 517](https://peps.python.org/pep-0517/), [PEP 518](https://peps.python.org/pep-0518/), [PEP 621](https://peps.python.org/pep-0621/): the three standards behind `pyproject.toml`.
 - [PEP 735](https://peps.python.org/pep-0735/): the `dev` dependency group.
-- [act_runner example config](https://gitea.com/gitea/act_runner/src/branch/main/internal/pkg/config/config.example.yaml): `container.volumes` and `runner.envs`, used to trust a private CA (Gitea gotcha).
+- [Gitea runner example config](https://gitea.com/gitea/runner/raw/branch/main/internal/pkg/config/config.example.yaml): `container.options`, `container.valid_volumes` and `runner.envs`, used to trust a private CA (Gitea gotcha).
 - [PEP 440](https://peps.python.org/pep-0440/): version scheme; [local versions](https://peps.python.org/pep-0440/#local-version-identifiers) must not be accepted by public indexes.
 - [PEP 503](https://peps.python.org/pep-0503/): simple index layout behind `--index` examples.
 - [PEP 751](https://peps.python.org/pep-0751/): `pylock.toml` as the portable lock format.
@@ -143,5 +143,5 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [mypy](https://mypy.readthedocs.io/en/stable/): the type checker used here.
 - [ty](https://docs.astral.sh/ty/): Astral's type checker.
 - [pypiron](https://pypiron.com/): the ephemeral package index; see its [configuration](https://pypiron.com/reference/configuration/) and [publish and install](https://pypiron.com/guides/publish-install/) guides.
-- [Gitea Actions](https://docs.gitea.com/usage/actions/overview): the CI system; see also [act_runner](https://docs.gitea.com/usage/actions/act-runner) and the [GitHub Actions comparison](https://docs.gitea.com/usage/actions/comparison).
+- [Gitea Actions](https://docs.gitea.com/usage/actions/overview): the CI system; see also [Gitea runner](https://docs.gitea.com/runner/) and the [GitHub Actions comparison](https://docs.gitea.com/usage/actions/comparison).
 - [Gitea PyPI registry](https://docs.gitea.com/usage/packages/pypi): the built-in package index.
