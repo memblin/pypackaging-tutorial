@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `layout/namespace`: a PEP 420 namespace package, `import tkc.packdemo`. Compare with `git diff main..layout/namespace`.
+> You are on `layout/namespace`: a PEP 420 namespace package, `import tkc.packdemo`. Compare with `git diff origin/main..HEAD`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a
