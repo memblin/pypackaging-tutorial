@@ -5,7 +5,7 @@
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a
 small set of patterns that have made packaging predictable in day-to-day systems
-engineering work. About 3 hours. For Python engineers new to packaging, or anyone who wants a refresher.
+engineering work. The core path takes about an hour; the rest is reference. For Python engineers new to packaging, or anyone who wants a refresher.
 
 **Read the guide:** <https://GHE_HOST/pages/memblin/pypackaging-tutorial/>
 (or preview it locally; see [CONTRIBUTING.md](CONTRIBUTING.md)).
