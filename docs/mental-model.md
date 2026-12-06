@@ -9,8 +9,10 @@ Most packaging confusion is not knowing which layer a tool lives at.
 | Layer | Job | Examples |
 |---|---|---|
 | Frontend | What you type; creates an isolated env, calls the backend | `uv build`, `python -m build`, `pip wheel`, `hatch build`, `pdm build`, `poetry build` |
-| Backend | A PEP 517 hook that produces the sdist and wheel | `hatchling.build`, `setuptools.build_meta`, `uv_build`, `poetry.core.masonry.api` |
-| Installer | Unpacks a wheel into an environment | `pip`, `uv pip`; `uv sync` also installs |
+| Backend | A PEP 517 hook that produces the sdist and wheel | `hatchling.build`, `setuptools.build_meta`, `uv_build`, `poetry.core.masonry.api`, `flit_core.buildapi`, `pdm.backend` |
+| Installer | Unpacks a wheel into an environment | `pip`, `uv pip`; `uv sync`, `poetry install` and `pdm sync` install a project and its lock; `uv tool install` and `pipx` install an app into its own environment |
+
+Compiled extensions use their own backends: `maturin` (Rust), `scikit_build_core.build` (C/C++ via CMake) and `mesonpy` (Meson, used by NumPy and SciPy).
 
 The backend is chosen by two lines in `pyproject.toml`:
 
