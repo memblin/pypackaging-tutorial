@@ -9,7 +9,7 @@ from tkc_packdemo_core.formatters import load_formatters
 
 _print: Callable[..., None]
 try:  # optional: installed via the `color` extra
-    from rich import print as _rich_print  # type: ignore[import-not-found, unused-ignore]
+    from rich import print as _rich_print
 
     _print = _rich_print
 except ImportError:

@@ -16,7 +16,7 @@ This file is for people improving the **guide and the demo repo**, not for learn
 
 ## 2. Prerequisites
 
-uv. Everything else (Python, ruff, mypy, pytest, Zensical) comes from the lock.
+uv. Everything else (Python, ruff, ty, pytest, Zensical) comes from the lock.
 
 ## 3. Preview the docs
 
@@ -57,7 +57,7 @@ Set `site_url` in `zensical.toml` to the target URL before building. Serving fro
 ## 6. Run the demo-package checks
 
 ```sh
-uv sync --locked && uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest && rm -rf dist && uv build && uv run --group docs zensical build --clean
+uv sync --locked && uv run ruff check && uv run ruff format --check && uv run ty check && uv run pytest && rm -rf dist && uv build && uv run --group docs zensical build --clean
 ```
 
 Then test the installed wheel, not the source tree:
