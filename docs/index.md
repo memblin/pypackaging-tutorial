@@ -6,6 +6,12 @@ Each concept names the standard behind it (a [PEP](https://peps.python.org/) or 
 
 ## Where to start
 
+### Prerequisites
+
+* [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
+* git.
+* Python is not required up front: uv installs the interpreter the project asks for.
+
 ### Core path (about an hour)
 
 Enough to build, version and test this setup, and wire it into CI, in your own project.
@@ -35,12 +41,6 @@ Each page stands alone. Open one when the situation comes up.
 | [Exercises](exercises.md) 5–13 | You want hands-on practice with extras, plugins, layouts, publishing and a capstone. |
 
 Times are estimates. Doing every exercise takes a few hours.
-
-## Prerequisites
-
-* [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
-* git.
-* Python is not required up front: uv installs the interpreter the project asks for.
 
 ## Branches
 

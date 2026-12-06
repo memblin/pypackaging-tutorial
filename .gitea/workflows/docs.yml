@@ -13,11 +13,11 @@
 #     honors it only for docker-mode labels (e.g. `vm:docker://...`); a
 #     `vm:host` label runs on the VM directly.
 #   - Gitea behind a private CA: job containers trust only public CAs, so
-#     checkout (and uv publish) fail TLS verification. Make the runner trust
-#     your CA in its config.yaml (container.options: --volume <bundle>:
-#     /etc/ssl/certs/ca-certificates.crt:ro, the bundle in container.valid_volumes,
-#     runner.envs for SSL_CERT_FILE and NODE_EXTRA_CA_CERTS); keep it out of
-#     the workflow. See the private-CA gotcha in the guide.
+#     checkout (and uv publish) fail TLS verification. Set the Actions variable
+#     PRIVATE_CA_PEM to your CA's PEM certificate (public, not a secret); the
+#     "Trust private CA" step adds it to the container's trust store. Unset, the
+#     step is skipped. It stays in the workflow on purpose: runner-wide CA
+#     config also reaches other repos' jobs. See the private-CA gotcha in the guide.
 #   - Gitea has no Pages. This workflow only builds the site, to catch broken
 #     docs on push and pull request. To publish, uncomment the rsync step at the
 #     bottom (same command as CONTRIBUTING.md); set site_url in zensical.toml
@@ -68,6 +68,27 @@ jobs:
             rm -f "$file"
           fi
           node --version
+      # Opt-in: runs only when the PRIVATE_CA_PEM variable is set. Adds the CA
+      # to this container's store; Node actions and uv read the merged bundle.
+      - name: Trust private CA
+        if: vars.PRIVATE_CA_PEM != ''
+        env:
+          CA_PEM: ${{ vars.PRIVATE_CA_PEM }}
+        run: |
+          # Web forms mangle newlines (CRLF, one line, literal \n), so rebuild
+          # the PEM from its base64 body. One certificate per variable.
+          case "$CA_PEM" in *"BEGIN CERTIFICATE"*) ;; *)
+            echo "::error::PRIVATE_CA_PEM is not a PEM certificate"; exit 1;; esac
+          body=$(printf '%s' "$CA_PEM" | sed -e 's/\\n/ /g' \
+            -e 's/-----[A-Z ]*CERTIFICATE-----//g' | tr -d ' \r\n\t')
+          crt=/usr/local/share/ca-certificates/private-ca.crt
+          { echo '-----BEGIN CERTIFICATE-----'; printf '%s\n' "$body" | fold -w 64
+            echo '-----END CERTIFICATE-----'; } > "$crt"
+          openssl x509 -in "$crt" -noout -subject -enddate
+          update-ca-certificates
+          bundle=/etc/ssl/certs/ca-certificates.crt
+          echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
+          echo "NODE_EXTRA_CA_CERTS=$bundle" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
         with:
           persist-credentials: false
