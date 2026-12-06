@@ -197,6 +197,7 @@ An index has two URLs: an **upload** endpoint (`/legacy/` on PyPI) and a
 | PyPI | `https://upload.pypi.org/legacy/` | `https://pypi.org/simple/` |
 | TestPyPI | `https://test.pypi.org/legacy/` | `https://test.pypi.org/simple/` |
 | Gitea | `<server>/api/packages/<owner>/pypi` | `<server>/api/packages/<owner>/pypi/simple` |
+| [pypiron](appendix/ephemeral-pypiron.md) (local) | `http://127.0.0.1:8080/legacy/` | `http://127.0.0.1:8080/simple/` |
 
 Producer:
 
