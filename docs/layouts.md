@@ -9,8 +9,9 @@ change matters.
 $ git diff main..origin/layout/flat    # origin/<branch> works in a fresh clone
 ```
 
-Tip: if your local `main` is ahead of a variant, `git diff main...origin/<branch>` (three
-dots) diffs from the merge base and hides `main`'s newer commits.
+!!! tip "Two dots or three"
+    If your local `main` is ahead of a variant, `git diff main...origin/<branch>`
+    (three dots) diffs from the merge base and hides `main`'s newer commits.
 
 | Branch | Import path | Use it when |
 |---|---|---|
