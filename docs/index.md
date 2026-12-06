@@ -60,9 +60,7 @@ shows all of those edits; [Layouts](layouts.md) explains why the change matters.
 ```sh
 git clone https://GHE_HOST/memblin/pypackaging-tutorial.git && cd pypackaging-tutorial
 uv sync && uv run packdemo --version
-git switch layout/flat
-git diff main..layout/flat    # read the diff, then come back
-git switch main
+git diff main..origin/layout/flat    # a variant's diff, without switching
 ```
 
 !!! note
