@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `layout/workspace`: a uv workspace with two packages, one lock and one tag. Compare with `git diff main..layout/workspace`.
+> You are on `layout/workspace`: a uv workspace with two packages, one lock and one tag. Compare with `git diff origin/main..HEAD`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a
