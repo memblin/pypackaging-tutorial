@@ -20,6 +20,8 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [PEP 503](https://peps.python.org/pep-0503/): the simple repository API that indexes serve.
 - [Core metadata specification](https://packaging.python.org/en/latest/specifications/core-metadata/): the `METADATA` fields in a wheel.
 - [PEP 735](https://peps.python.org/pep-0735/): dependency groups are not shipped in metadata.
+- [uv: dependency groups](https://docs.astral.sh/uv/concepts/projects/dependencies/#default-groups): `dev` is synced by default; other groups need `--group`.
+- [pip changelog](https://pip.pypa.io/en/stable/news/): 25.1 (2025-04-26) added `pip install --group` for PEP 735 groups.
 
 ## How we got here
 
