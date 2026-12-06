@@ -1,6 +1,6 @@
 # Contributing
 
-This file is for people improving the **guide and the demo repo**, not for learners. If you are here to learn packaging, read the rendered guide at `https://GHE_HOST/pages/memblin/pypackaging-tutorial/` (placeholder until first deploy; the source is in `docs/`).
+This file is for people improving the **guide and the demo repo**, not for learners. If you are here to learn packaging, read the rendered guide at <https://memblin.github.io/pypackaging-tutorial/> (the source is in `docs/`).
 
 ## 1. Repo map
 
@@ -10,7 +10,7 @@ This file is for people improving the **guide and the demo repo**, not for learn
 | `zensical.toml` | Docs site config. |
 | `src/tkc_packdemo/`, `tests/` | The demo package the guide builds and tests. It is never published from this repo. |
 | `pyproject.toml`, `uv.lock` | Project metadata, dependency groups, and the lock. |
-| `.gitea/workflows/` | CI and docs workflows. |
+| `.gitea/workflows/` | CI and docs-build workflows for the maintainer's Gitea. GitHub ignores them. |
 | `examples/` | Release-workflow templates for readers' own projects. They never run here. |
 | Branches `layout/*`, `contrast/*` | Permanent variants of `main`, each carrying one change. |
 
@@ -28,7 +28,7 @@ uv run --group docs zensical serve
 uv run --group docs zensical serve --dev-addr 0.0.0.0:8000
 ```
 
-The dev server honors the path in `site_url`: `/` redirects to `/pages/memblin/pypackaging-tutorial/` while the placeholder is set, so browse there (e.g. `http://localhost:8000/pages/memblin/pypackaging-tutorial/`).
+The dev server honors the path in `site_url`: `/` redirects to `/pypackaging-tutorial/`, so browse there (e.g. `http://localhost:8000/pypackaging-tutorial/`).
 
 `0.0.0.0` exposes the dev server to the network. Use it on trusted networks only, and open the port in the host firewall if needed (e.g. `firewall-cmd --add-port=8000/tcp` on RHEL-family hosts).
 
@@ -42,6 +42,8 @@ ls site/            # the rendered, self-contained static site
 `--clean` clears Zensical's build cache, not `site/`. Remove `site/` yourself if you need a from-scratch output directory. `site/` is gitignored.
 
 ## 5. Publish somewhere other than GitHub Pages
+
+For GitHub Pages, see section 9.
 
 `site/` is plain static files with no server-side requirements. Any web server that can serve a directory works.
 
@@ -108,25 +110,37 @@ cd - && git worktree remove --force ../variants
 
 Worktrees share branch refs, so after this your main checkout's local variant branches already match the pushed ones. `git switch -C` resets each local variant branch to `origin` first. Push any unpushed work on a variant branch before you start, or `-C` will discard it.
 
-## 9. Before the first push
+## 9. Publish to GitHub Pages
 
-One-time checklist.
+The repo has no GitHub workflows, so the site is published by hand: the built files go on a `gh-pages` branch, and GitHub serves that branch as-is. Publish from `main` only.
 
-- [ ] Replace `GHE_HOST` everywhere: `grep -rn GHE_HOST`. Run it on every branch: `layout/workspace` also has it in `packages/*/pyproject.toml`.
-- [ ] Set `site_url` in `zensical.toml`.
-- [ ] Set the Pages source to "GitHub Actions".
-- [ ] Confirm the instance allows `astral-sh/setup-uv` and the Pages actions.
-
-The Gitea remote is where day-to-day work is pushed. The GHE push is a separate, later step:
+First time, from the repo root:
 
 ```sh
-# git remote add ghe git@GHE_HOST:memblin/pypackaging-tutorial.git
-# git push ghe main layout/flat layout/namespace layout/workspace contrast/uv-build-static --follow-tags
+rm -rf site && uv run --group docs zensical build --clean
+touch site/.nojekyll    # without it, Pages runs Jekyll, which drops paths starting with _
+git worktree add --orphan -b gh-pages ../pages    # git 2.42+
+cp -r site/. ../pages/
+cd ../pages && git add -A && git commit -m "Publish docs" && git push -u origin gh-pages
+cd -
 ```
+
+Then, in the repository's **Settings → Pages**, set **Source** to **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`. The site appears at `site_url` from `zensical.toml`.
+
+Every later publish:
+
+```sh
+rm -rf site && uv run --group docs zensical build --clean && touch site/.nojekyll
+cd ../pages && git rm -rq . && cp -r ../pypackaging-tutorial/site/. .
+git add -A && git commit -m "Publish docs" && git push
+cd -
+```
+
+`git rm -rq .` empties the branch first, so pages removed from the guide disappear from the site. If nothing changed, `git commit` says so and nothing is pushed. `../pages` is a worktree of this repo; keep it, or recreate it with `git worktree add ../pages gh-pages`.
 
 ## 10. Releasing
 
-Tags are `vX.Y.Z`, on `main` only, and version the tutorial. No workflow runs on a tag and nothing is published: `tkc-packdemo` is a teaching package. Docs deploy on every push to `main`.
+Tags are `vX.Y.Z`, on `main` only, and version the tutorial. No workflow runs on a tag and nothing is published: `tkc-packdemo` is a teaching package. Docs are published by hand (section 9).
 
 Publishing practice belongs to the reader: exercise 12 uploads to an ephemeral pypiron (see the appendix) or another development index. Never publish `tkc-packdemo` to PyPI or TestPyPI.
 

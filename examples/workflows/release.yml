@@ -45,7 +45,10 @@ permissions:
 # silently falling back to a missing credential. See the commented-out
 # publish-pypi job at the bottom.
 #
-# Pins: see the note in ci.yml about SHA pinning and GHES.
+# Pins: actions are pinned by full commit SHA, with the tag in a trailing
+# comment. Tags can be moved after the fact; a SHA cannot, so a compromised
+# upstream tag cannot change what runs here. On GitHub Enterprise Server, each
+# pinned action (and its version) must be synced to or allowed on the instance.
 
 jobs:
   build:
