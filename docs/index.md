@@ -36,9 +36,10 @@ Times are estimates. Doing every exercise takes a few hours.
 
 ## Branches
 
-Each branch changes one thing about `main` and keeps everything else the same.
-`git diff main..origin/<branch>` lists every edit that change needs;
-[Layouts](layouts.md) explains why.
+Each branch makes one design change to `main`, such as moving the package out of
+`src/`. One change usually means several edits: the files move, and the paths in
+`pyproject.toml` and `.gitignore` follow them. `git diff main..origin/<branch>`
+shows all of those edits; [Layouts](layouts.md) explains why the change matters.
 
 | Branch | What it shows |
 |---|---|
