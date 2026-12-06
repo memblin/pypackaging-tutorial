@@ -61,7 +61,13 @@ build-backend = "hatchling.build"
 Fix three values. `requires-python` comes from the interpreter uv finds on your
 machine (`>=3.13` here, `>=3.12` elsewhere); set the oldest Python CI tests
 (`>=3.11`). `authors` comes from `git config` and becomes public. Rename the
-script: `packdemo = "tkc_packdemo:main"`.
+script: `packdemo = "tkc_packdemo:main"`. Then write the README: `uv init`
+creates `README.md` empty, an empty readme puts no description in `METADATA`,
+and `twine check --strict` in step 5 fails with "`long_description` missing".
+
+```console
+$ printf '# tkc-packdemo\n\nConvert units from the command line.\n' > README.md
+```
 
 **2. Make the version dynamic.**
 
@@ -136,6 +142,10 @@ Checking dist/tkc_packdemo-0.1.0.tar.gz: PASSED
 ```
 
 Fixed timestamps make the wheel reproducible. `METADATA` has the `color` extra, not the `dev` group.
+
+On the scaffold, the `grep` prints only `Requires-Python: >=3.11`: it has no
+license and no extras yet. Add them with `license = "Apache-2.0"` plus a
+`LICENSE` file, and `uv add --optional color rich`.
 
 **6. Commit, rebuild; dirty the tree, rebuild.**
 
