@@ -4,6 +4,7 @@ pypackaging-tutorial-prompt.md
 # local-only working files (never committed)
 .llm/
 .superpowers/
+justfile
 
 # build and tool output
 dist/
