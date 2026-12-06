@@ -16,8 +16,8 @@ You will meet every era below in real repositories. Dates are the year of first 
 | 2017 | [PEP 517](https://peps.python.org/pep-0517/) backend hooks (created 2015-09-30, accepted 2017) | Any backend, not just setuptools |
 | 2015-2020 | flit (2015), pipenv (2017), poetry (2018), pdm (2020) | First alternatives to setuptools + pip |
 | 2020 | [PEP 621](https://peps.python.org/pep-0621/): standard `[project]` table | Metadata moves out of tool-specific files |
-| 2021 | [PEP 660](https://peps.python.org/pep-0660/) editable installs via backends; [PEP 668](https://peps.python.org/pep-0668/) externally-managed environments | `pip install -e .` without `setup.py`; why `pip install` errors on distro Pythons |
-| 2022 | Hatch 1.0 (rewrite), hatchling 0.8 | The backend used here |
+| 2021 | [PEP 660](https://peps.python.org/pep-0660/) editable installs via backends; [PEP 668](https://peps.python.org/pep-0668/) externally-managed environments (created 2021, accepted 2022) | `pip install -e .` without `setup.py`; why `pip install` errors on distro Pythons |
+| 2022 | hatchling (first release 0.8.0, Jan), Hatch 1.0 (rewrite, Apr) | The backend used here |
 | 2024 | uv (first release 2024-02-15) | One tool for env, lock, build, publish |
 | 2024-2025 | Accepted: [PEP 723](https://peps.python.org/pep-0723/) inline script metadata (Jan 2024), [PEP 735](https://peps.python.org/pep-0735/) dependency groups (Oct 2024), [PEP 639](https://peps.python.org/pep-0639/) SPDX license expressions (Aug 2024; created 2019), [PEP 751](https://peps.python.org/pep-0751/) `pylock.toml` (Mar 2025) | The current standards baseline |
 
