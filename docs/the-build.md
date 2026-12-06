@@ -340,6 +340,14 @@ the Gitea registry with a PAT. One-time setup:
 2. Store it as the repo secret `GITEA_PACKAGES_TOKEN`.
 3. Store the PAT owner's username as the repo variable `GITEA_PACKAGES_USER`.
 
+!!! warning "Gotcha: Gitea behind a private CA"
+    Job containers trust only public CAs, so checkout fails with
+    `SSL certificate verification failed: certificate signer not trusted`.
+    Fix the runner, not the workflow: mount the host's CA bundle into every job
+    container with act_runner's `container.volumes`, and set `SSL_CERT_FILE`
+    (uv ships its own roots) and `NODE_EXTRA_CA_CERTS` in `runner.envs`. See the
+    [act_runner example config](https://gitea.com/gitea/act_runner/src/branch/main/internal/pkg/config/config.example.yaml).
+
 ### pre-commit
 
 Optional, not used here. [pre-commit](https://pre-commit.com/) runs ruff and
