@@ -91,6 +91,13 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true 
 
 Gitignore `_version.py`; every build rewrites it.
 [`cache-keys`](#_versionpy-vs-importlibmetadataversion) keeps the installed version in step with git.
+The hook only writes the file; to expose `tkc_packdemo.__version__`, import it
+at the top of `src/tkc_packdemo/__init__.py` (the `uv init` scaffold has only
+`main()`):
+
+```python
+from tkc_packdemo._version import __version__
+```
 
 **3. Dev tools** go in [PEP 735](https://peps.python.org/pep-0735/) dependency groups.
 
