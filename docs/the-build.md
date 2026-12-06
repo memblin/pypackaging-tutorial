@@ -258,27 +258,6 @@ Gotchas:
 - **Dev uploads don't reach users by default.** `uv add` from that index still
   picked `0.1.0`: installers skip pre-releases (`.devN`) unless asked (PEP 440).
 
-### Trusted publishing
-
-On github.com publishing to PyPI or TestPyPI, use
-[trusted publishing](https://docs.pypi.org/trusted-publishers/): a short-lived
-OIDC token instead of a stored secret. PyPI trusts GitHub Actions (github.com),
-GitLab CI (gitlab.com), Google Cloud, and ActiveState, but not GitHub Enterprise
-Server ([pypi/warehouse#18970](https://github.com/pypi/warehouse/issues/18970)),
-so this repo uses secrets. The job changes:
-
-```yaml
-publish:
-  environment: pypi
-  permissions:
-    id-token: write
-  steps:
-    # ... download dist/ ...
-    - run: uv publish --trusted-publishing always
-```
-
-`always` fails loudly without OIDC. The release template has the job, commented out.
-
 ## Details that bite
 
 ### `_version.py` vs `importlib.metadata.version()`
@@ -384,7 +363,7 @@ builds on `v*` tags and publishes to `vars.PUBLISH_URL` with stored secrets.
 
 **Gitea** reads `.gitea/workflows/` and then ignores `.github/workflows/`
 ([`WORKFLOW_DIRS`](https://docs.gitea.com/administration/config-cheat-sheet));
-GitHub ignores `.gitea/`. Gitea has no OIDC, so the Gitea template
+GitHub ignores `.gitea/`. The Gitea template
 (`examples/gitea-workflows/release.yml`) publishes to the Gitea registry with a
 PAT. One-time setup in your project:
 
