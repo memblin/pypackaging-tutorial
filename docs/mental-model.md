@@ -90,9 +90,9 @@ The distribution name is what you `pip install`; the import name is what you `im
 
 ## Extras vs dependency groups
 
-Both are named lists of dependencies beyond `[project] dependencies`. You choose
-the names; nothing is predefined except that uv installs a group named `dev` by
-default.
+Both are named lists of packages to install beyond the required `dependencies`
+in `[project]`. You choose the names; nothing is predefined except that uv
+installs a group named `dev` by default.
 
 - **An extra** is an optional *feature* of your package. `tkc-packdemo[color]` is
   not a separate package: it is the same `tkc-packdemo` wheel, plus an
