@@ -69,3 +69,10 @@ media = "(prefers-color-scheme: dark)"
 scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
+
+# Open external links in a new tab (privacy plugin: it marks every link that
+# leaves the site, and adds rel="noopener"). Asset fetching is off so the
+# build doesn't download and self-host fonts or images.
+[project.plugins.privacy]
+assets = false
+links_attr_map = { target = "_blank" }
