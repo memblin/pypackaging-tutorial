@@ -1,0 +1,1190 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="One reliable Python packaging setup (uv, hatchling, hatch-vcs, src layout), plus enough history to recognize everything else.">
+      
+      
+      
+        <link rel="canonical" href="https://memblin.github.io/pypackaging-tutorial/appendix/citations/">
+      
+      
+      
+      
+        <link rel="prev" href="../anti-patterns/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Citations - Python Packaging: Then and Now</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Python Packaging: Then and Now" class="md-header__button md-logo" aria-label="Python Packaging: Then and Now" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Python Packaging: Then and Now
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Citations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a class="md-source" data-md-component="source" href="https://github.com/memblin/pypackaging-tutorial" rel="noopener" target="_blank" title="Go to repository">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    memblin/pypackaging-tutorial
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Python Packaging: Then and Now" class="md-nav__button md-logo" aria-label="Python Packaging: Then and Now" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Python Packaging: Then and Now
+  </label>
+  
+    <div class="md-nav__source">
+      <a class="md-source" data-md-component="source" href="https://github.com/memblin/pypackaging-tutorial" rel="noopener" target="_blank" title="Go to repository">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    memblin/pypackaging-tutorial
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mental-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The mental model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How we got here
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../the-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The opinionated build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Layouts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alternatives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../type-checkers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type checkers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exercises
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appendix
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Appendix
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ephemeral-pypiron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ephemeral pypiron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anti-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Anti-patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#home" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Home
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mental-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The mental model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-got-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How we got here
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-opinionated-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The opinionated build
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Layouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternatives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alternatives
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-checkers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type checkers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exercises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-ephemeral-pypiron" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appendix: Ephemeral pypiron
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-anti-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appendix: Anti-patterns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tools
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#home" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Home
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mental-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The mental model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-got-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How we got here
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-opinionated-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The opinionated build
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Layouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternatives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alternatives
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-checkers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type checkers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exercises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-ephemeral-pypiron" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appendix: Ephemeral pypiron
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-anti-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appendix: Anti-patterns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tools
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="citations">Citations<a class="headerlink" href="#citations" title="Permanent link">&para;</a></h1>
+<p>Sources the guide relies on, grouped by page, then the tools used across pages. All links were checked on 2026-12-06 and returned HTTP 200.</p>
+<h2 id="home">Home<a class="headerlink" href="#home" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://peps.python.org/" rel="noopener" target="_blank">Python Enhancement Proposals</a>: index of the PEPs the guide cites.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/" rel="noopener" target="_blank">PyPA specifications</a>: the packaging standards the guide follows.</li>
+<li><a href="https://docs.astral.sh/uv/" rel="noopener" target="_blank">uv documentation</a>: the tool the build is driven by.</li>
+<li><a href="https://docs.astral.sh/uv/getting-started/installation/" rel="noopener" target="_blank">Installing uv</a>: installers and package-manager options for the prerequisite.</li>
+</ul>
+<h2 id="the-mental-model">The mental model<a class="headerlink" href="#the-mental-model" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://peps.python.org/pep-0517/" rel="noopener" target="_blank">PEP 517</a>: build frontend and backend interface.</li>
+<li><a href="https://peps.python.org/pep-0518/" rel="noopener" target="_blank">PEP 518</a>: the <code>[build-system]</code> table.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/source-distribution-format/" rel="noopener" target="_blank">Source distribution format</a>: what an sdist contains.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/" rel="noopener" target="_blank">Binary distribution format</a>: what a wheel contains.</li>
+<li><a href="https://peps.python.org/pep-0427/" rel="noopener" target="_blank">PEP 427</a>: original wheel format proposal.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/entry-points/" rel="noopener" target="_blank">Entry points specification</a>: how <code>[project.scripts]</code> becomes a command.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/core-metadata/" rel="noopener" target="_blank">Core metadata specification</a>: the <code>METADATA</code> fields in a wheel.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/name-normalization/" rel="noopener" target="_blank">Names and normalization</a>: how distribution names are compared.</li>
+<li><a href="https://peps.python.org/pep-0735/" rel="noopener" target="_blank">PEP 735</a>: dependency groups are not shipped in metadata.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/dependencies/#default-groups" rel="noopener" target="_blank">uv: dependency groups</a>: <code>dev</code> is synced by default; other groups need <code>--group</code>.</li>
+<li><a href="https://pip.pypa.io/en/stable/news/" rel="noopener" target="_blank">pip changelog</a>: 25.1 (2025-04-26) added <code>pip install --group</code> for PEP 735 groups.</li>
+</ul>
+<h2 id="how-we-got-here">How we got here<a class="headerlink" href="#how-we-got-here" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.pypa.io/en/latest/history/" rel="noopener" target="_blank">PyPA history</a>: dated timeline of distutils, setuptools, virtualenv, pip and wheels.</li>
+<li><a href="https://docs.python.org/3/whatsnew/2.0.html" rel="noopener" target="_blank">What's new in Python 2.0</a>: describes distutils as a new part of the standard library. It first shipped in Python 1.6, weeks earlier (PyPA history, above).</li>
+<li><a href="https://docs.python.org/3/whatsnew/3.12.html" rel="noopener" target="_blank">What's new in Python 3.12</a>: distutils removed; setuptools no longer pre-installed.</li>
+<li><a href="https://setuptools.pypa.io/en/latest/history.html" rel="noopener" target="_blank">Setuptools changelog</a>: <code>easy_install</code> removal.</li>
+<li><a href="https://peps.python.org/pep-0405/" rel="noopener" target="_blank">PEP 405</a>: <code>venv</code> in the standard library.</li>
+<li><a href="https://peps.python.org/pep-0621/" rel="noopener" target="_blank">PEP 621</a>: the standard <code>[project]</code> table.</li>
+<li><a href="https://peps.python.org/pep-0660/" rel="noopener" target="_blank">PEP 660</a>: editable installs through backends.</li>
+<li><a href="https://peps.python.org/pep-0668/" rel="noopener" target="_blank">PEP 668</a>: externally managed environments.</li>
+<li><a href="https://peps.python.org/pep-0632/" rel="noopener" target="_blank">PEP 632</a>: distutils deprecation.</li>
+<li><a href="https://peps.python.org/pep-0723/" rel="noopener" target="_blank">PEP 723</a>: inline script metadata.</li>
+<li><a href="https://peps.python.org/pep-0639/" rel="noopener" target="_blank">PEP 639</a>: SPDX license expressions. Approval date (August 2024) from the <a href="https://packaging.python.org/en/latest/specifications/core-metadata/#history" rel="noopener" target="_blank">core metadata history</a>.</li>
+<li><a href="https://peps.python.org/pep-0751/" rel="noopener" target="_blank">PEP 751</a>: the <code>pylock.toml</code> lock format.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/pylock-toml/" rel="noopener" target="_blank">pylock.toml specification</a>: the lock file format as specified.</li>
+<li><a href="https://packaging.python.org/en/latest/discussions/setup-py-deprecated/" rel="noopener" target="_blank">Is setup.py deprecated?</a>: replacements for each <code>python setup.py</code> command.</li>
+<li><a href="https://pypi.org/pypi/hatchling/json" rel="noopener" target="_blank">hatchling on PyPI</a>: first release, 0.8.0 on 2022-01-09.</li>
+<li><a href="https://hatch.pypa.io/latest/history/hatch/" rel="noopener" target="_blank">Hatch history</a>: Hatch 1.0.0 on 2022-04-28.</li>
+<li>PyPI first-release dates: <a href="https://pypi.org/pypi/virtualenv/json" rel="noopener" target="_blank">virtualenv</a> (2007-09-14), <a href="https://pypi.org/pypi/flit/json" rel="noopener" target="_blank">flit</a> (2015), <a href="https://pypi.org/pypi/pipenv/json" rel="noopener" target="_blank">pipenv</a> (2017), <a href="https://pypi.org/pypi/poetry/json" rel="noopener" target="_blank">poetry</a> (2018), <a href="https://pypi.org/pypi/pdm/json" rel="noopener" target="_blank">pdm</a> (2020).</li>
+<li><a href="https://pypi.org/pypi/pip/json" rel="noopener" target="_blank">pip on PyPI</a>: first-release date of pip.</li>
+<li><a href="https://pypi.org/pypi/uv/json" rel="noopener" target="_blank">uv on PyPI</a>: first-release date of uv.</li>
+</ul>
+<h2 id="the-opinionated-build">The opinionated build<a class="headerlink" href="#the-opinionated-build" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://peps.python.org/pep-0517/" rel="noopener" target="_blank">PEP 517</a>, <a href="https://peps.python.org/pep-0518/" rel="noopener" target="_blank">PEP 518</a>, <a href="https://peps.python.org/pep-0621/" rel="noopener" target="_blank">PEP 621</a>: the three standards behind <code>pyproject.toml</code>.</li>
+<li><a href="https://peps.python.org/pep-0735/" rel="noopener" target="_blank">PEP 735</a>: the <code>dev</code> dependency group.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/authentication/certificates/" rel="noopener" target="_blank">uv: TLS certificates</a>: uv ships its own roots; <code>--system-certs</code> and <code>SSL_CERT_FILE</code> switch them.</li>
+<li><a href="https://peps.python.org/pep-0440/" rel="noopener" target="_blank">PEP 440</a>: version scheme; <a href="https://peps.python.org/pep-0440/#local-version-identifiers" rel="noopener" target="_blank">local versions</a> must not be accepted by PyPI.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/simple-repository-api/" rel="noopener" target="_blank">Simple repository API</a>: simple index layout behind <code>--index</code> examples.</li>
+<li><a href="https://peps.python.org/pep-0751/" rel="noopener" target="_blank">PEP 751</a>: <code>pylock.toml</code> as the portable lock format.</li>
+<li><a href="https://peps.python.org/pep-0660/" rel="noopener" target="_blank">PEP 660</a>: editable installs.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/build-backend/" rel="noopener" target="_blank">uv build backend</a>: <code>uv_build</code>, pure Python only.</li>
+<li><a href="https://hatch.pypa.io/latest/history/hatchling/" rel="noopener" target="_blank">hatchling history</a>: 1.27.0 made core metadata 2.4 (PEP 639 license fields) the default.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/dependency-specifiers/" rel="noopener" target="_blank">Dependency specifiers</a>: version ranges and environment markers.</li>
+<li><a href="https://peps.python.org/pep-0592/" rel="noopener" target="_blank">PEP 592</a>: yanked releases.</li>
+<li><a href="https://pypi.org/classifiers/" rel="noopener" target="_blank">PyPI classifiers</a>: PyPI rejects uploads with a <code>Private ::</code> classifier.</li>
+<li><a href="https://hatch.pypa.io/latest/config/build/" rel="noopener" target="_blank">Hatch build configuration</a>: file selection from <code>.gitignore</code>, and <code>include</code> for the sdist.</li>
+<li><a href="https://github.com/astral-sh/uv/issues/11718" rel="noopener" target="_blank">uv issue 11718</a>: the static-metadata limitation, stated by the uv maintainers.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/init/" rel="noopener" target="_blank">uv project init</a>: <code>uv_build</code> is the default backend for packaged projects.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/cache/#dynamic-metadata" rel="noopener" target="_blank">uv: dynamic metadata</a>: cache behavior with dynamic versions.</li>
+<li><a href="https://docs.astral.sh/uv/guides/package/" rel="noopener" target="_blank">uv: building and publishing</a>: <code>uv build</code> and <code>uv publish</code>.</li>
+<li><a href="https://docs.astral.sh/uv/reference/settings/" rel="noopener" target="_blank">uv settings reference</a>: <code>publish-url</code>, set here through <code>UV_PUBLISH_URL</code>.</li>
+<li><a href="https://pip.pypa.io/en/stable/cli/pip_install/" rel="noopener" target="_blank">pip install reference</a>: <code>--index-url</code> and <code>--extra-index-url</code> behavior.</li>
+<li><a href="https://docs.pypi.org/publishing/troubleshooting/#why-am-i-getting-a-filename-or-contents-already-exists-or-filename-has-been-previously-used-error" rel="noopener" target="_blank">PyPI: filename reuse</a>: why a deleted file name cannot be re-uploaded.</li>
+<li><a href="https://test.pypi.org/legacy/" rel="noopener" target="_blank">TestPyPI upload endpoint</a> and <a href="https://test.pypi.org/simple/" rel="noopener" target="_blank">simple index</a>: the producer example.</li>
+<li><a href="https://github.com/ofek/hatch-vcs" rel="noopener" target="_blank">hatch-vcs</a>: version from git tags, <code>version-file</code> hook and <code>fallback-version</code>.</li>
+<li><a href="https://pre-commit.com/" rel="noopener" target="_blank">pre-commit</a>: optional hook framework, mentioned but not used here.</li>
+</ul>
+<h2 id="layouts">Layouts<a class="headerlink" href="#layouts" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/" rel="noopener" target="_blank">src layout vs flat layout</a>: PyPA's trade-offs and import shadowing.</li>
+<li><a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html" rel="noopener" target="_blank">pytest good practices</a>: recommends the <code>src</code> layout.</li>
+<li><a href="https://peps.python.org/pep-0420/" rel="noopener" target="_blank">PEP 420</a>: implicit namespace packages.</li>
+<li><a href="https://packaging.python.org/en/latest/guides/packaging-namespace-packages/" rel="noopener" target="_blank">Packaging namespace packages</a>: building namespace packages.</li>
+<li><a href="https://docs.saltproject.io/en/master/topics/development/salt_extensions.html" rel="noopener" target="_blank">Salt extensions</a>: real-world <code>saltext.&lt;name&gt;</code> namespace.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/workspaces/" rel="noopener" target="_blank">uv workspaces</a>: the workspace layout variant.</li>
+<li><a href="https://github.com/ofek/hatch-vcs" rel="noopener" target="_blank">hatch-vcs</a>: versioning in the dynamic-version variant.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/build-backend/" rel="noopener" target="_blank">uv build backend</a>: the <code>uv_build</code> variant.</li>
+</ul>
+<h2 id="alternatives">Alternatives<a class="headerlink" href="#alternatives" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://packaging.python.org/en/latest/guides/tool-recommendations/" rel="noopener" target="_blank">Tool recommendations</a>: PyPA's list of backends and tools; stale on Poetry and uv.</li>
+<li><a href="https://python-poetry.org/blog/announcing-poetry-2.0.0/" rel="noopener" target="_blank">Poetry 2.0.0 announcement</a>: Poetry gains <code>[project]</code> support.</li>
+<li><a href="https://zensical.org/" rel="noopener" target="_blank">Zensical</a>: the docs generator this site uses.</li>
+<li><a href="https://squidfunk.github.io/mkdocs-material/blog/2025/11/05/zensical/" rel="noopener" target="_blank">Zensical announcement</a>: maintainer source for Zensical replacing Material for MkDocs and MkDocs being unmaintained.</li>
+<li><a href="https://pypistats.org/" rel="noopener" target="_blank">pypistats</a>: download counts; per-package pages for <a href="https://pypistats.org/packages/sphinx" rel="noopener" target="_blank">Sphinx</a>, <a href="https://pypistats.org/packages/mkdocs" rel="noopener" target="_blank">MkDocs</a>, <a href="https://pypistats.org/packages/mkdocs-material" rel="noopener" target="_blank">mkdocs-material</a> and <a href="https://pypistats.org/packages/zensical" rel="noopener" target="_blank">Zensical</a>.</li>
+<li><a href="https://pypi.org/pypi/mkdocs/json" rel="noopener" target="_blank">mkdocs on PyPI</a>: 1.6.1 release date; 2.0 exists only as pre-releases.</li>
+<li><a href="https://pypi.org/pypi/zensical/json" rel="noopener" target="_blank">zensical on PyPI</a>: 0.1.5 released 2026-12-02.</li>
+<li><a href="https://docs.python.org/3/about.html" rel="noopener" target="_blank">About the Python documentation</a>: CPython's docs are built with Sphinx.</li>
+</ul>
+<h2 id="type-checkers">Type checkers<a class="headerlink" href="#type-checkers" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://peps.python.org/pep-0561/" rel="noopener" target="_blank">PEP 561</a>: <code>py.typed</code> and distributing inline types.</li>
+<li><a href="https://github.com/microsoft/pyright" rel="noopener" target="_blank">Pyright</a>: Microsoft's open-source checker, the core of Pylance.</li>
+<li><a href="https://www.opensourceforu.com/2019/04/microsoft-introduces-open-source-static-type-checker-for-python/" rel="noopener" target="_blank">Open Source For You, April 2019 (secondary)</a>: Pyright's open-source release year.</li>
+<li><a href="https://astral.sh/blog/ty-1.0" rel="noopener" target="_blank">ty 1.0 announcement</a>: stable release on 2026-12-01.</li>
+<li><a href="https://pypi.org/pypi/ty/json" rel="noopener" target="_blank">ty on PyPI</a>: release dates of 1.0, 1.1 and 1.2.</li>
+</ul>
+<h2 id="exercises">Exercises<a class="headerlink" href="#exercises" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.astral.sh/uv/guides/package/" rel="noopener" target="_blank">uv: building and publishing</a>: <code>uv build</code>, <code>uv publish</code> and index options used in the publish exercises.</li>
+<li><a href="https://docs.astral.sh/uv/reference/settings/" rel="noopener" target="_blank">uv settings reference</a>: <code>publish-url</code>, the <code>--publish-url</code> flag.</li>
+<li><a href="https://peps.python.org/pep-0440/#local-version-identifiers" rel="noopener" target="_blank">PEP 440</a>: local versions, behind the version exercises.</li>
+<li><a href="https://docs.pypi.org/publishing/troubleshooting/#why-am-i-getting-a-filename-or-contents-already-exists-or-filename-has-been-previously-used-error" rel="noopener" target="_blank">PyPI: filename reuse</a>: the re-upload error.</li>
+<li><a href="https://github.com/astral-sh/uv/issues/11718" rel="noopener" target="_blank">uv issue 11718</a>: <code>uv_build</code> and dynamic versions.</li>
+<li><a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html" rel="noopener" target="_blank">pytest good practices</a> and <a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/" rel="noopener" target="_blank">src layout vs flat layout</a>: the layout and test-import exercise.</li>
+<li><a href="https://peps.python.org/pep-0735/" rel="noopener" target="_blank">PEP 735</a>: the dependency-group exercise.</li>
+<li><a href="https://test.pypi.org/legacy/" rel="noopener" target="_blank">TestPyPI upload endpoint</a> and <a href="https://test.pypi.org/simple/" rel="noopener" target="_blank">simple index</a>: TestPyPI URLs in the exercise 12 side note.</li>
+<li><a href="https://pypiron.com/guides/publish-install/" rel="noopener" target="_blank">pypiron publish and install guide</a>: the local-index upload and install exercises.</li>
+</ul>
+<h2 id="appendix-ephemeral-pypiron">Appendix: Ephemeral pypiron<a class="headerlink" href="#appendix-ephemeral-pypiron" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://pypiron.com/" rel="noopener" target="_blank">pypiron</a>: the throwaway package index the page runs.</li>
+<li><a href="https://pypiron.com/reference/configuration/" rel="noopener" target="_blank">pypiron configuration reference</a>: <code>PYPIRON_*</code> settings and credentials.</li>
+<li><a href="https://pypiron.com/guides/publish-install/" rel="noopener" target="_blank">pypiron publish and install guide</a>: publishing to and installing from the index.</li>
+<li><a href="https://pypi.org" rel="noopener" target="_blank">PyPI</a>: the upstream index pypiron mirrors.</li>
+</ul>
+<h2 id="appendix-anti-patterns">Appendix: Anti-patterns<a class="headerlink" href="#appendix-anti-patterns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://peps.python.org/pep-0668/" rel="noopener" target="_blank">PEP 668</a> and the <a href="https://packaging.python.org/en/latest/specifications/externally-managed-environments/" rel="noopener" target="_blank">externally managed environments specification</a>: why <code>pip install</code> fails on distro Pythons.</li>
+<li><a href="https://packaging.python.org/en/latest/discussions/install-requires-vs-requirements/" rel="noopener" target="_blank">install_requires vs requirements files</a>: abstract vs concrete dependencies.</li>
+<li><a href="https://pip.pypa.io/en/stable/user_guide/" rel="noopener" target="_blank">pip user guide</a>: requirements files are pip arguments, not metadata.</li>
+<li><a href="https://peps.python.org/pep-0735/" rel="noopener" target="_blank">PEP 735</a> and <a href="https://peps.python.org/pep-0751/" rel="noopener" target="_blank">PEP 751</a>: standard replacements for dev and lock requirements files.</li>
+<li><a href="https://packaging.python.org/en/latest/discussions/setup-py-deprecated/" rel="noopener" target="_blank">Is setup.py deprecated?</a>: what replaces <code>python setup.py</code>.</li>
+<li><a href="https://pip.pypa.io/en/stable/reference/build-system/" rel="noopener" target="_blank">pip build-system behavior</a>: the legacy fallback when <code>[build-system]</code> is missing.</li>
+<li><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/" rel="noopener" target="_blank">Writing your pyproject.toml</a>: <code>[build-system]</code> should always be present.</li>
+<li><a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/" rel="noopener" target="_blank">src layout vs flat layout</a> and <a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html" rel="noopener" target="_blank">pytest good practices</a>: why tests should run against the installed package.</li>
+<li><a href="https://docs.pypi.org/trusted-publishers/security-model/" rel="noopener" target="_blank">Trusted publishers security model</a>: why short-lived tokens beat stored API tokens.</li>
+<li><a href="https://blog.pypi.org/posts/2025-12-31-pypi-2025-in-review/" rel="noopener" target="_blank">PyPI in 2025: a year in review</a>: trusted publishing adoption.</li>
+<li><a href="https://github.com/pypi/warehouse/issues/18970" rel="noopener" target="_blank">warehouse issue 18970</a>: GitHub Enterprise Server support request.</li>
+<li><a href="https://setuptools.pypa.io/en/latest/history.html" rel="noopener" target="_blank">Setuptools changelog</a>: <code>easy_install</code> removal.</li>
+<li><a href="https://pip.pypa.io/en/stable/news/" rel="noopener" target="_blank">pip changelog</a>: 23.1 removed the <code>setup.py install</code> fallback; 25.3 removed <code>setup.py develop</code> and <code>bdist_wheel</code> fallbacks.</li>
+</ul>
+<h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.astral.sh/uv/" rel="noopener" target="_blank">uv</a>: environments, locking, build and publish.</li>
+<li><a href="https://hatch.pypa.io/latest/" rel="noopener" target="_blank">Hatch and hatchling</a>: the build backend.</li>
+<li><a href="https://github.com/ofek/hatch-vcs" rel="noopener" target="_blank">hatch-vcs</a>: git-tag versioning plugin for hatchling.</li>
+<li><a href="https://zensical.org/docs/get-started/" rel="noopener" target="_blank">Zensical</a>: the docs site generator.</li>
+<li><a href="https://docs.pytest.org/en/stable/" rel="noopener" target="_blank">pytest</a>: the test runner.</li>
+<li><a href="https://docs.astral.sh/ruff/" rel="noopener" target="_blank">ruff</a>: linter and formatter.</li>
+<li><a href="https://docs.astral.sh/ty/" rel="noopener" target="_blank">ty</a>: Astral's type checker, used here.</li>
+<li><a href="https://docs.astral.sh/ty/reference/configuration/" rel="noopener" target="_blank">ty configuration reference</a>: <code>src.include</code>, <code>analysis.allowed-unresolved-imports</code>, <code>terminal.error-on-warning</code>.</li>
+<li><a href="https://docs.astral.sh/ruff/rules/#flake8-annotations-ann" rel="noopener" target="_blank">ruff flake8-annotations (<code>ANN</code>)</a>: requires annotations, which ty does not enforce.</li>
+<li><a href="https://mypy.readthedocs.io/en/stable/" rel="noopener" target="_blank">mypy</a>: the most widely deployed checker; exercise 11 compares it with ty.</li>
+<li><a href="https://pypiron.com/" rel="noopener" target="_blank">pypiron</a>: the ephemeral package index; see its <a href="https://pypiron.com/reference/configuration/" rel="noopener" target="_blank">configuration</a> and <a href="https://pypiron.com/guides/publish-install/" rel="noopener" target="_blank">publish and install</a> guides.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../anti-patterns/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Anti-patterns">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Anti-patterns
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" rel="noopener" target="_blank">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.annotate","content.code.copy","content.code.select","navigation.footer","navigation.instant","navigation.sections","navigation.top","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

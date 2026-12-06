@@ -1,0 +1,1646 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="One reliable Python packaging setup (uv, hatchling, hatch-vcs, src layout), plus enough history to recognize everything else.">
+      
+      
+      
+        <link rel="canonical" href="https://memblin.github.io/pypackaging-tutorial/the-build/">
+      
+      
+      
+      
+        <link rel="prev" href="../history/">
+      
+      
+        <link rel="next" href="../layouts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>The opinionated build - Python Packaging: Then and Now</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Python Packaging: Then and Now" class="md-header__button md-logo" aria-label="Python Packaging: Then and Now" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Python Packaging: Then and Now
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The opinionated build
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a class="md-source" data-md-component="source" href="https://github.com/memblin/pypackaging-tutorial" rel="noopener" target="_blank" title="Go to repository">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    memblin/pypackaging-tutorial
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Python Packaging: Then and Now" class="md-nav__button md-logo" aria-label="Python Packaging: Then and Now" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Python Packaging: Then and Now
+  </label>
+  
+    <div class="md-nav__source">
+      <a class="md-source" data-md-component="source" href="https://github.com/memblin/pypackaging-tutorial" rel="noopener" target="_blank" title="Go to repository">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    memblin/pypackaging-tutorial
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mental-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The mental model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How we got here
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The opinionated build
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The opinionated build
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-files-at-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The files at the root
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-hatchling-and-not-uv_build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why hatchling and not <code>uv_build</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-from-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it from zero
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyprojecttoml-table-by-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pyproject.toml</code>, table by table
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publishing
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#details-that-bite" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Details that bite
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Details that bite">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_versionpy-vs-importlibmetadataversion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>_version.py</code> vs <code>importlib.metadata.version()</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uvlock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv.lock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-sync-locked-and-uv-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv sync --locked</code> and <code>uv run</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-behind-a-private-ca" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        uv behind a private CA
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shallow-clones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shallow clones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing-the-built-wheel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Testing the built wheel
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#untracked-files-ship" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Untracked files ship
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pre-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        pre-commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-start-the-next-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reuse: start the next project
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../layouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Layouts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alternatives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-checkers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type checkers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exercises/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exercises
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appendix
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Appendix
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/ephemeral-pypiron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ephemeral pypiron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/anti-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Anti-patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/citations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-files-at-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The files at the root
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-hatchling-and-not-uv_build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why hatchling and not <code>uv_build</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-from-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it from zero
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyprojecttoml-table-by-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pyproject.toml</code>, table by table
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publishing
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#details-that-bite" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Details that bite
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Details that bite">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_versionpy-vs-importlibmetadataversion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>_version.py</code> vs <code>importlib.metadata.version()</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uvlock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv.lock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-sync-locked-and-uv-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>uv sync --locked</code> and <code>uv run</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-behind-a-private-ca" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        uv behind a private CA
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shallow-clones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shallow clones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing-the-built-wheel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Testing the built wheel
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#untracked-files-ship" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Untracked files ship
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pre-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        pre-commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-start-the-next-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reuse: start the next project
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="the-opinionated-build">The opinionated build<a class="headerlink" href="#the-opinionated-build" title="Permanent link">&para;</a></h1>
+<p>One frontend (uv), one backend (hatchling), the version from the git tag
+(hatch-vcs), src layout, all config in <code>pyproject.toml</code>, <code>uv.lock</code> committed.
+Each piece implements a standard: <code>uv build</code> is a
+<a href="https://peps.python.org/pep-0517/" rel="noopener" target="_blank">PEP 517</a> frontend (like <code>python -m build</code>),
+hatchling the backend named in the <a href="https://peps.python.org/pep-0518/" rel="noopener" target="_blank">PEP 518</a>
+<code>[build-system]</code> table, metadata the
+<a href="https://peps.python.org/pep-0621/" rel="noopener" target="_blank">PEP 621</a> <code>[project]</code> table. Any tool
+implementing the same standard can swap in.</p>
+<h2 id="the-files-at-the-root">The files at the root<a class="headerlink" href="#the-files-at-the-root" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Read by</th>
+<th>Commit?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>The project's one config file: package metadata (<code>[project]</code>), how to build it (<code>[build-system]</code>) and tool settings (<code>[tool.*]</code>). A standard, not a uv file. See <a href="#pyprojecttoml-table-by-table">table by table</a>.</td>
+<td>uv, pip, the build backend, ruff, ty, pytest</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>uv.lock</code></td>
+<td>Exact versions and hashes of every dependency, for every platform. Generated by uv; never edit it by hand. See <a href="#uvlock"><code>uv.lock</code></a>.</td>
+<td>uv</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>.python-version</code></td>
+<td>The interpreter for this checkout's <code>.venv</code> (<code>uv python pin 3.13</code>). Development only: users get <code>requires-python</code>, not this file.</td>
+<td>uv, pyenv</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>zensical.toml</code></td>
+<td>Config for this guide's docs site. Not packaging; your project needs one only if its docs site is built with Zensical (see <a href="../alternatives/">Alternatives</a>).</td>
+<td>Zensical</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>src/tkc_packdemo/_version.py</code></td>
+<td>The version, written by hatch-vcs at build and sync time. See <a href="#_versionpy-vs-importlibmetadataversion">below</a>.</td>
+<td>Your code</td>
+<td>No (gitignored)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-hatchling-and-not-uv_build">Why hatchling and not <code>uv_build</code><a class="headerlink" href="#why-hatchling-and-not-uv_build" title="Permanent link">&para;</a></h2>
+<p><code>uv_build</code> is the <code>uv init</code> default and fine for a static version, but it
+supports static metadata only
+(<a href="https://github.com/astral-sh/uv/issues/11718" rel="noopener" target="_blank">uv#11718</a>) and has no plugin
+hook, so it can't take the version from git. Hatchling has plugins; hatch-vcs is
+one. See <a href="../layouts/#contrastuv-build-static"><code>contrast/uv-build-static</code></a>.</p>
+<h2 id="build-it-from-zero">Build it from zero<a class="headerlink" href="#build-it-from-zero" title="Permanent link">&para;</a></h2>
+<p>Steps 1–6 build a bare scaffold in a scratch directory. It has no <code>LICENSE</code>,
+extras, or data; step 5 shows this repo's wheel. To follow with the full code,
+<code>git clone</code> this repo and run steps 5–6 there (after <code>git switch --detach v0.1.0</code>).</p>
+<p><strong>1. Scaffold.</strong> <code>--build-backend</code> implies <code>--package</code> (src layout, a console script).</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">$ </span>uv<span class="w"> </span>init<span class="w"> </span>--package<span class="w"> </span>--build-backend<span class="w"> </span>hatch<span class="w"> </span>tkc-packdemo
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">Initialized project `tkc-packdemo` at `/tmp/pkgtut-init/tkc-packdemo`</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">$ </span>cat<span class="w"> </span>tkc-packdemo/pyproject.toml
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">[project]</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="go">name = "tkc-packdemo"</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">version = "0.1.0"</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">description = "Add your description here"</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">readme = "README.md"</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="go">authors = [</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">    { name = "...", email = "..." }</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="go">]</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="go">requires-python = "&gt;=3.13"</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="go">dependencies = []</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="go">[project.scripts]</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="go">tkc-packdemo = "tkc_packdemo:main"</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="go">[build-system]</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="go">requires = ["hatchling"]</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="go">build-backend = "hatchling.build"</span>
+</span></code></pre></div>
+<p>Fix three values. <code>requires-python</code> comes from the interpreter uv finds on your
+machine (<code>&gt;=3.13</code> here, <code>&gt;=3.12</code> elsewhere); set the oldest Python you test
+(<code>&gt;=3.11</code>). <code>authors</code> comes from <code>git config</code> and becomes public. Rename the
+script: <code>packdemo = "tkc_packdemo:main"</code>. Then write the README: <code>uv init</code>
+creates <code>README.md</code> empty, an empty readme puts no description in <code>METADATA</code>,
+and <code>twine check --strict</code> in step 5 fails with "<code>long_description</code> missing".</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'# tkc-packdemo\n\nConvert units from the command line.\n'</span><span class="w"> </span>&gt;<span class="w"> </span>README.md
+</span></code></pre></div>
+<p><strong>2. Make the version dynamic.</strong></p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[build-system]</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling&gt;=1.27"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hatch-vcs"</span><span class="p">]</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">[project]</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">dynamic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"version"</span><span class="p">]</span><span class="w">          </span><span class="c1"># delete `version = "0.1.0"`</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">[tool.hatch.version]</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"vcs"</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">[tool.hatch.build.hooks.vcs]</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">version-file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"src/tkc_packdemo/_version.py"</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">[tool.uv]</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">cache-keys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"pyproject.toml"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">commit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span>
+</span></code></pre></div>
+<p>Gitignore <code>_version.py</code>; every build rewrites it.
+<a href="#_versionpy-vs-importlibmetadataversion"><code>cache-keys</code></a> keeps the installed version in step with git.
+The hook only writes the file; to expose <code>tkc_packdemo.__version__</code>, import it
+at the top of <code>src/tkc_packdemo/__init__.py</code> (the <code>uv init</code> scaffold has only
+<code>main()</code>):</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tkc_packdemo._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"__version__"</span><span class="p">]</span>  <span class="c1"># re-exported; without it ruff flags F401</span>
+</span></code></pre></div>
+<p><strong>3. Dev tools</strong> go in <a href="https://peps.python.org/pep-0735/" rel="noopener" target="_blank">PEP 735</a> dependency groups.</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>pytest<span class="w"> </span>pytest-cov<span class="w"> </span>ruff<span class="w"> </span>ty
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span>--group<span class="w"> </span>docs<span class="w"> </span>zensical
+</span></code></pre></div>
+<p><strong>4. Commit, tag, build.</strong> A tag needs a commit; <code>uv init</code> made none.
+hatch-vcs reads the nearest tag and strips the <code>v</code>.</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="gp">$ </span>git<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span>init
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="gp">$ </span>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.0<span class="w"> </span>-m<span class="w"> </span>v0.1.0
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="gp">$ </span>rm<span class="w"> </span>-rf<span class="w"> </span>dist<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>build
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="go">Building source distribution...</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="go">Building wheel from source distribution...</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="go">Successfully built dist/tkc_packdemo-0.1.0.tar.gz</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="go">Successfully built dist/tkc_packdemo-0.1.0-py3-none-any.whl</span>
+</span></code></pre></div>
+<p>The wheel is built <em>from the sdist</em>, so a file missing from the sdist fails here,
+not on a user's machine. Stray files are the opposite problem: see
+<a href="#untracked-files-ship">untracked files ship</a>. <code>git push</code> doesn't send tags; push
+a release tag with <code>git push origin v0.1.0</code>.</p>
+<p><strong>5. Inspect</strong> (this repo's wheel; the scaffold's has six files).</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="gp">$ </span>unzip<span class="w"> </span>-l<span class="w"> </span>dist/*.whl
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="go">...</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="go">       73  02-02-2020 00:00   tkc_packdemo/__init__.py</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="go">      520  02-02-2020 00:00   tkc_packdemo/_version.py</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="go">...</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="go">       41  02-02-2020 00:00   tkc_packdemo/data/units.json</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="go">     2176  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/METADATA</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="go">       87  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/WHEEL</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="go">      152  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/entry_points.txt</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="go">    11358  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/licenses/LICENSE</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="go">      977  02-02-2020 00:00   tkc_packdemo-0.1.0.dist-info/RECORD</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="go">...</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="gp">$ </span>unzip<span class="w"> </span>-p<span class="w"> </span>dist/*.whl<span class="w"> </span><span class="s1">'*/METADATA'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(Requires|Provides|License-)'</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="go">License-Expression: Apache-2.0</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="go">License-File: LICENSE</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="go">Requires-Python: &gt;=3.11</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="go">Provides-Extra: color</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="go">Requires-Dist: rich&gt;=15.0.0; extra == 'color'</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="gp">$ </span>uvx<span class="w"> </span>twine<span class="w"> </span>check<span class="w"> </span>--strict<span class="w"> </span>dist/*
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="go">Checking dist/tkc_packdemo-0.1.0-py3-none-any.whl: PASSED</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="go">Checking dist/tkc_packdemo-0.1.0.tar.gz: PASSED</span>
+</span></code></pre></div>
+<p>Fixed timestamps make the wheel reproducible. <code>METADATA</code> has the <code>color</code> extra, not the <code>dev</code> group.
+<code>twine check</code> only checks that the description is present and renders; it
+doesn't look at which files are inside.</p>
+<p>On the scaffold, the <code>grep</code> prints only <code>Requires-Python: &gt;=3.11</code>: it has no
+license and no extras yet. Add them with <code>license = "Apache-2.0"</code> plus a
+<code>LICENSE</code> file, and <code>uv add --optional color rich</code>.</p>
+<p><strong>6. Commit, rebuild; dirty the tree, rebuild.</strong></p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>--allow-empty<span class="w"> </span>-m<span class="w"> </span><span class="s2">"one more commit"</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="gp">$ </span>git<span class="w"> </span>describe
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="go">v0.1.0-1-gb99b866</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="gp">$ </span>rm<span class="w"> </span>-rf<span class="w"> </span>dist<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>build
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="go">...</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="go">Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639-py3-none-any.whl</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'# scratch'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>README.md<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>dist<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>build
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="go">...</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="go">Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-any.whl</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Meaning (<a href="https://peps.python.org/pep-0440/" rel="noopener" target="_blank">PEP 440</a>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.1.1</code></td>
+<td>the next patch after the last tag: this build is newer than <code>0.1.0</code></td>
+</tr>
+<tr>
+<td><code>.dev1</code></td>
+<td>dev release, 1 commit past the tag; sorts <em>before</em> <code>0.1.1</code></td>
+</tr>
+<tr>
+<td><code>+gb99b86639</code></td>
+<td>local version label: <code>g</code> + commit hash</td>
+</tr>
+<tr>
+<td><code>.d20261205</code></td>
+<td>uncommitted changes, dated</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition info">
+<p class="admonition-title">Only tags publish</p>
+<p><strong>Anything not built from a clean tag carries a local label, which PyPI
+rejects. Only tags publish.</strong></p>
+</div>
+<h2 id="pyprojecttoml-table-by-table"><code>pyproject.toml</code>, table by table<a class="headerlink" href="#pyprojecttoml-table-by-table" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[build-system]</code></td>
+<td>PEP 518. What a frontend installs into an isolated env to build, and which PEP 517 backend to call. <code>hatchling&gt;=1.27</code> writes PEP 639 license fields (core metadata 2.4+; see <a href="https://hatch.pypa.io/latest/history/hatchling/" rel="noopener" target="_blank">hatchling history</a>).</td>
+</tr>
+<tr>
+<td><code>[project]</code></td>
+<td>PEP 621 core metadata. <code>name</code> can never be dynamic; <code>version</code> is, via <code>dynamic = ["version"]</code>.</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>readme</code>, <code>authors</code>, <code>keywords</code>, <code>classifiers</code></td>
+<td>Index-page metadata. <code>readme</code> becomes the long description. Classifiers are searchable labels; installers ignore them. For an internal package, add <code>"Private :: Do Not Upload"</code>: PyPI rejects any upload with a <code>Private ::</code> classifier, so a mistaken <code>uv publish</code> fails (<a href="https://pypi.org/classifiers/" rel="noopener" target="_blank">classifiers</a>).</td>
+</tr>
+<tr>
+<td><code>license</code>, <code>license-files</code></td>
+<td>PEP 639: an SPDX expression plus the files to ship. Shows up as <code>License-Expression</code> and <code>dist-info/licenses/LICENSE</code>. No <code>License ::</code> classifiers.</td>
+</tr>
+<tr>
+<td><code>requires-python</code></td>
+<td>Installers refuse the package on older Pythons. Set it to the oldest version you test (<a href="#testing-the-built-wheel">testing the built wheel</a>).</td>
+</tr>
+<tr>
+<td><code>dependencies = []</code></td>
+<td>Runtime deps as ranges, not pins: <code>uv add</code> writes a floor (<code>rich&gt;=15.0.0</code>); libraries should avoid upper caps. Markers limit a dependency to some environments: <code>tomli&gt;=2; python_version &lt; "3.11"</code> (<a href="https://packaging.python.org/en/latest/specifications/dependency-specifiers/" rel="noopener" target="_blank">dependency specifiers</a>). Zero here on purpose.</td>
+</tr>
+<tr>
+<td><code>[project.optional-dependencies]</code></td>
+<td>Extras. Ship in metadata; users opt in with <code>tkc-packdemo[color]</code>.</td>
+</tr>
+<tr>
+<td><code>[project.scripts]</code></td>
+<td>Console scripts: installers generate a <code>packdemo</code> executable.</td>
+</tr>
+<tr>
+<td><code>[project.entry-points."tkc_packdemo.formatters"]</code></td>
+<td>Plugin registry other distributions can add to; read back with <code>importlib.metadata.entry_points()</code>.</td>
+</tr>
+<tr>
+<td><code>[project.urls]</code></td>
+<td>Links on the index page.</td>
+</tr>
+<tr>
+<td><code>[dependency-groups]</code></td>
+<td>PEP 735. Dev-only; never in the wheel. uv syncs <code>dev</code> by default; <code>docs</code> needs <code>--group docs</code>.</td>
+</tr>
+<tr>
+<td><code>[tool.hatch.version]</code></td>
+<td><code>source = "vcs"</code>: hatch-vcs computes the version from git.</td>
+</tr>
+<tr>
+<td><code>[tool.hatch.build.hooks.vcs]</code></td>
+<td>Writes <code>_version.py</code> at build/install time.</td>
+</tr>
+<tr>
+<td><code>[tool.hatch.build.targets.wheel]</code></td>
+<td><code>packages = ["src/tkc_packdemo"]</code>: explicit, so nothing ships by accident. The <code>src/</code> prefix is stripped in the wheel.</td>
+</tr>
+<tr>
+<td><code>[tool.ruff]</code></td>
+<td><code>force-exclude</code> keeps ruff off the generated <code>_version.py</code> even when a file is passed explicitly.</td>
+</tr>
+<tr>
+<td><code>[tool.ruff.lint]</code>, <code>[tool.ruff.lint.per-file-ignores]</code></td>
+<td>Rule selection; <code>ANN</code> requires type annotations on every function, which ty does not enforce. Tests may use magic numbers (<code>PLR2004</code>).</td>
+</tr>
+<tr>
+<td><code>[tool.ty.*]</code></td>
+<td>Type checking with ty: which paths to check, <code>rich</code> allowed to be missing (it is an optional extra), warnings fail the run.</td>
+</tr>
+<tr>
+<td><code>[tool.pytest.ini_options]</code></td>
+<td><code>--import-mode=importlib</code> stops pytest from putting <code>tests/</code> on <code>sys.path</code>.</td>
+</tr>
+<tr>
+<td><code>[tool.uv]</code></td>
+<td><code>cache-keys</code>: see below. Also where <code>system-certs</code> goes if the project needs a private CA (<a href="#uv-behind-a-private-ca">uv behind a private CA</a>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="publishing">Publishing<a class="headerlink" href="#publishing" title="Permanent link">&para;</a></h2>
+<p>An index has two URLs: an <strong>upload</strong> endpoint (<code>/legacy/</code> on PyPI) and a
+<strong>simple index</strong> (<code>/simple/</code>) that installers read, defined by the
+<a href="https://packaging.python.org/en/latest/specifications/simple-repository-api/" rel="noopener" target="_blank">simple repository API</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Upload</th>
+<th>Simple index</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyPI</td>
+<td><code>https://upload.pypi.org/legacy/</code></td>
+<td><code>https://pypi.org/simple/</code></td>
+</tr>
+<tr>
+<td>TestPyPI</td>
+<td><code>https://test.pypi.org/legacy/</code></td>
+<td><code>https://test.pypi.org/simple/</code></td>
+</tr>
+<tr>
+<td><a href="../appendix/ephemeral-pypiron/">pypiron</a> (local)</td>
+<td><code>http://127.0.0.1:8080/legacy/</code></td>
+<td><code>http://127.0.0.1:8080/simple/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Producer:</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">UV_PUBLISH_URL</span><span class="o">=</span>https://test.pypi.org/legacy/
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">UV_PUBLISH_USERNAME</span><span class="o">=</span>__token__<span class="w"> </span><span class="nv">UV_PUBLISH_PASSWORD</span><span class="o">=</span>pypi-...
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="gp">$ </span>uv<span class="w"> </span>publish<span class="w">                    </span><span class="c1"># uploads dist/*; or: uv publish --token pypi-...</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="gp">$ </span><span class="nv">TWINE_USERNAME</span><span class="o">=</span>__token__<span class="w"> </span><span class="nv">TWINE_PASSWORD</span><span class="o">=</span>pypi-...<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>uvx<span class="w"> </span>twine<span class="w"> </span>upload<span class="w"> </span>--repository-url<span class="w"> </span>https://test.pypi.org/legacy/<span class="w"> </span>dist/*
+</span></code></pre></div>
+<p>Consumer:</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span>--index<span class="w"> </span>https://pkgs.example.com/simple/<span class="w"> </span>tkc-packdemo
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="gp">$ </span><span class="nv">PIP_INDEX_URL</span><span class="o">=</span>https://pkgs.example.com/simple/<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>tkc-packdemo
+</span></code></pre></div>
+<p><code>PIP_INDEX_URL</code> replaces PyPI, so that index must serve your dependencies too.
+<code>PIP_EXTRA_INDEX_URL</code> adds one, but pip <a href="https://pip.pypa.io/en/stable/cli/pip_install/" rel="noopener" target="_blank">gives no index priority</a>: dependency confusion. uv's <code>explicit = true</code> avoids it.</p>
+<p>A named index keeps credentials out of <code>pyproject.toml</code>; uv reads
+<code>UV_INDEX_&lt;NAME&gt;_USERNAME</code> / <code>_PASSWORD</code>:</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">[[tool.uv.index]]</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"internal"</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://pkgs.example.com/simple/"</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">explicit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">                 </span><span class="c1"># only packages pinned below come from here</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="k">[tool.uv.sources]</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">tkc-packdemo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"internal"</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">UV_INDEX_INTERNAL_USERNAME</span><span class="o">=</span>...<span class="w"> </span><span class="nv">UV_INDEX_INTERNAL_PASSWORD</span><span class="o">=</span>...
+</span></code></pre></div>
+<p>Gotchas:</p>
+<ul>
+<li><strong>Versions are immutable.</strong> Re-uploading a version is rejected (<code>409 Conflict ...
+  File already exists</code>); PyPI never reuses a filename, even after deletion. Tag a new version,
+  and yank the bad one (<a href="https://peps.python.org/pep-0592/" rel="noopener" target="_blank">PEP 592</a>): installers then skip it
+  unless it is pinned with <code>==</code>.</li>
+<li><strong>Only PyPI rejects local versions.</strong> PEP 440: PyPI "MUST NOT allow" them. The private test index in
+  <a href="../exercises/#12-publish-and-consume">exercise 12</a> accepted both
+  <code>0.1.1.dev1+g&lt;sha&gt;</code> and a dirty <code>.d&lt;date&gt;</code> build. Tags-only publishing is your
+  policy, not the index's.</li>
+<li><strong>Dev uploads don't reach users by default.</strong> <code>uv add</code> from that index still
+  picked <code>0.1.0</code>: installers skip pre-releases (<code>.devN</code>) unless asked (PEP 440).</li>
+</ul>
+<h2 id="details-that-bite">Details that bite<a class="headerlink" href="#details-that-bite" title="Permanent link">&para;</a></h2>
+<h3 id="_versionpy-vs-importlibmetadataversion"><code>_version.py</code> vs <code>importlib.metadata.version()</code><a class="headerlink" href="#_versionpy-vs-importlibmetadataversion" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>_version.py</code> hook</th>
+<th><code>importlib.metadata.version()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost</td>
+<td>generated file to gitignore and lint-exclude</td>
+<td>metadata lookup at import</td>
+</tr>
+<tr>
+<td>Uninstalled code</td>
+<td>works</td>
+<td>raises <code>PackageNotFoundError</code></td>
+</tr>
+</tbody>
+</table>
+<p>We use the hook: a plain string, no lookup at import, works uninstalled. A test
+asserts the two agree. They can drift: editable metadata is written at install,
+<code>_version.py</code> at every build, and uv reinstalls only when cache keys change (by
+default <code>pyproject.toml</code>, not git). Remove <code>cache-keys</code>, commit, sync, commit
+again, <code>uv build</code>:</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import importlib.metadata as m, tkc_packdemo as t; print(m.version("tkc-packdemo"), t.__version__)'</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="go">0.1.1.dev2+g7e8d309ee 0.1.1.dev3+gb5431e02a</span>
+</span></code></pre></div>
+<p>The fix (<a href="https://docs.astral.sh/uv/concepts/cache/#dynamic-metadata" rel="noopener" target="_blank">uv: dynamic metadata</a>):</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[tool.uv]</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">cache-keys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"pyproject.toml"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">commit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span>
+</span></code></pre></div>
+<h3 id="uvlock"><code>uv.lock</code><a class="headerlink" href="#uvlock" title="Permanent link">&para;</a></h3>
+<p>Pins every package for every platform. Never published: a library's users
+resolve its <code>dependencies</code> ranges. For a deployed app, the lock is the deployment. Commit it either way. The standard format is
+<a href="https://peps.python.org/pep-0751/" rel="noopener" target="_blank">PEP 751</a> <code>pylock.toml</code> (<code>uv export -o pylock.toml</code>).</p>
+<h3 id="uv-sync-locked-and-uv-run"><code>uv sync --locked</code> and <code>uv run</code><a class="headerlink" href="#uv-sync-locked-and-uv-run" title="Permanent link">&para;</a></h3>
+<p><code>uv sync --locked</code> fails instead of re-locking when <code>uv.lock</code> is stale; use it in
+CI. <code>uv run &lt;cmd&gt;</code> syncs <code>.venv</code> (project installed editable,
+<a href="https://peps.python.org/pep-0660/" rel="noopener" target="_blank">PEP 660</a>) and runs inside it: no activation.</p>
+<h3 id="uv-behind-a-private-ca">uv behind a private CA<a class="headerlink" href="#uv-behind-a-private-ca" title="Permanent link">&para;</a></h3>
+<p>uv doesn't use the OS trust store by default: it checks TLS against its own
+bundled Mozilla roots. Behind a private CA (an internal index, a TLS-inspecting
+proxy) every download fails, including the backend <code>uv build</code> installs:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>  cause: invalid peer certificate: UnknownIssuer
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>hint: Consider enabling use of system TLS certificates with the `--system-certs` command-line flag
+</span></code></pre></div>
+<p>Add your CA to the OS store, then tell uv to use that store:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One command</td>
+<td><code>uv build --system-certs</code></td>
+</tr>
+<tr>
+<td>A shell or CI job</td>
+<td><code>UV_SYSTEM_CERTS=true</code></td>
+</tr>
+<tr>
+<td>Every uv command you run</td>
+<td><code>system-certs = true</code> in your user <code>uv.toml</code> (<code>~/.config/uv/uv.toml</code> on Linux and macOS)</td>
+</tr>
+<tr>
+<td>Everyone on the project</td>
+<td><code>system-certs = true</code> under <code>[tool.uv]</code> in <code>pyproject.toml</code></td>
+</tr>
+</tbody>
+</table>
+<p>Commit it to <code>pyproject.toml</code> only when the project itself depends on a
+private index; a CA that only your network needs belongs in your own <code>uv.toml</code>.
+<code>native-tls</code> is the older, deprecated name for the same setting. The
+alternative, <code>SSL_CERT_FILE</code>, points uv at one PEM bundle and replaces its
+default roots.</p>
+<h3 id="shallow-clones">Shallow clones<a class="headerlink" href="#shallow-clones" title="Permanent link">&para;</a></h3>
+<p>hatch-vcs needs the tags. A shallow clone has none, and builds anyway:</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>file:///tmp/pkgtut-walk<span class="w"> </span>/tmp/pkgtut-shallow
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/pkgtut-shallow<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>build
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="go">...</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="go">Successfully built dist/tkc_packdemo-0.1.dev1+gb99b86639-py3-none-any.whl</span>
+</span></code></pre></div>
+<p>Wrong version, no error. Build from a full clone; CI checkouts are shallow by
+default (<code>actions/checkout</code> needs <code>fetch-depth: 0</code>).</p>
+<h3 id="testing-the-built-wheel">Testing the built wheel<a class="headerlink" href="#testing-the-built-wheel" title="Permanent link">&para;</a></h3>
+<p>Test the wheel, not <code>src/</code>:</p>
+<div class="language-console highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="gp">$ </span>rm<span class="w"> </span>-rf<span class="w"> </span>dist<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>build
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--isolated<span class="w"> </span>--no-project<span class="w"> </span>--with<span class="w"> </span>dist/*.whl<span class="w"> </span>--with<span class="w"> </span>pytest<span class="w"> </span>pytest
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="go">...</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="go">...</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="go">============================== 21 passed in 0.13s ==============================</span>
+</span></code></pre></div>
+<p><code>--no-project</code> skips the editable install and src layout keeps the source off
+<code>sys.path</code>, so only the wheel is importable. <code>dist/*.whl</code> must match one file.
+Add <code>--python 3.11</code> to test the <code>requires-python</code> floor; uv downloads that
+interpreter if needed.</p>
+<h3 id="untracked-files-ship">Untracked files ship<a class="headerlink" href="#untracked-files-ship" title="Permanent link">&para;</a></h3>
+<p>Hatchling picks files by <code>.gitignore</code>, not by what git tracks
+(<a href="https://hatch.pypa.io/latest/config/build/" rel="noopener" target="_blank">build configuration</a>). A stray
+<code>.env</code> or <code>notes/</code> lands in the sdist, a stray module under <code>src/</code> in the wheel,
+and the version stays clean: untracked files don't make the tree dirty. <code>uv init</code>'s
+<code>.gitignore</code> doesn't list <code>.env</code>. Build releases from a fresh clone, or list what
+the sdist takes (<code>pyproject.toml</code>, the readme and license files are always added):</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">[tool.hatch.build.targets.sdist]</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">,</span><span class="w"> </span><span class="s2">"tests"</span><span class="p">]</span>
+</span></code></pre></div>
+<h3 id="pre-commit">pre-commit<a class="headerlink" href="#pre-commit" title="Permanent link">&para;</a></h3>
+<p>Optional, not used here. <a href="https://pre-commit.com/" rel="noopener" target="_blank">pre-commit</a> runs ruff and
+friends before each commit; CI stays the gate.</p>
+<h2 id="reuse-start-the-next-project">Reuse: start the next project<a class="headerlink" href="#reuse-start-the-next-project" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>uv init --package --build-backend hatch &lt;name&gt;</code>; fix <code>requires-python</code> and <code>authors</code>,
+   and write the README (<code>uv init</code> leaves it empty).</li>
+<li>Copy <code>[build-system]</code>, the <code>[tool.hatch.*]</code> tables, <code>[tool.uv]</code>, and the tool
+   config from this repo's <code>pyproject.toml</code>; set <code>dynamic = ["version"]</code>, the
+   <code>version-file</code> path, the wheel <code>packages</code>, and gitignore <code>_version.py</code>. Import
+   <code>__version__</code> in <code>__init__.py</code> if you want it.</li>
+<li><code>uv add --dev pytest pytest-cov ruff ty</code>.</li>
+<li><code>git tag -a v0.1.0 -m v0.1.0 &amp;&amp; rm -rf dist &amp;&amp; uv build</code>, and check the
+   version in the file names.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../history/" class="md-footer__link md-footer__link--prev" aria-label="Previous: How we got here">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                How we got here
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../layouts/" class="md-footer__link md-footer__link--next" aria-label="Next: Layouts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Layouts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" rel="noopener" target="_blank">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","navigation.footer","navigation.instant","navigation.sections","navigation.top","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

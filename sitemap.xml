@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/alternatives/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/appendix/anti-patterns/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/appendix/citations/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/appendix/ephemeral-pypiron/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/exercises/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/history/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/layouts/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/mental-model/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/the-build/</loc>
+      </url>
+      <url>
+        <loc>https://memblin.github.io/pypackaging-tutorial/type-checkers/</loc>
+      </url>
+</urlset>
