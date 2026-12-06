@@ -96,7 +96,7 @@ Before pushing each branch:
 
 - **Clean between branches.** Branches move the package (`src/tkc_packdemo/`, `tkc_packdemo/`, `src/tkc/packdemo/`, `packages/*/src/...`). Each layout's generated `_version.py` and `dist/` stay behind as untracked files when you switch. They then fail `ruff format --check` or get picked up by `dist/*.whl` on the next branch. `git clean -fdx` deletes every untracked and ignored file, including `.venv/`. That's why it runs only in the scratch worktree.
 - **Docs stay identical.** `git diff --quiet main <branch> -- docs zensical.toml` must exit 0. A variant only edits `docs/` when the guide change is about that variant.
-- **The lesson diff is unchanged.** `git diff main..<branch> --stat` shows only that variant's files, as before the merge.
+- **The branch diff is unchanged.** `git diff main..<branch> --stat` shows only that variant's files, as before the merge.
 - **Conflicts.** Resolve each conflict in favor of the variant's own change (its layout, backend or workspace files). Take `main`'s side for everything else.
 
 Then push all of them at once:

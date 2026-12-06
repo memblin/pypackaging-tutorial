@@ -21,7 +21,7 @@ engineering work. About 3 hours. For Python engineers new to packaging, or anyon
 ```sh
 git clone <this repo> && cd pypackaging-tutorial
 uv sync && uv run packdemo --version
-git diff main..origin/layout/flat    # each branch's diff is its lesson
+git diff main..origin/layout/flat    # every edit the flat layout needs; the guide's Layouts page explains why
 ```
 
 Licensed under Apache-2.0.

@@ -26,7 +26,9 @@ About 3 hours; budget 3.5 if you do every exercise.
 
 ## Branches
 
-Each branch is one lesson; its diff against `main` is the lesson.
+Each branch changes one thing about `main` and keeps everything else the same.
+`git diff main..origin/<branch>` lists every edit that change needs;
+[Layouts](layouts.md) explains why.
 
 | Branch | What it shows |
 |---|---|
