@@ -1,10 +1,11 @@
 [project]
 site_name = "Python Packaging: Then and Now"
 site_description = "One reliable Python packaging setup (uv, hatchling, hatch-vcs, src layout), plus enough history to recognize everything else."
-# Placeholder. Change per deployment target (GitHub Pages URL vs. rsync host):
-# instant navigation and the 404 page depend on it. A sub-path must be included.
-site_url = "https://GHE_HOST/pages/memblin/pypackaging-tutorial/"
-repo_url = "https://GHE_HOST/memblin/pypackaging-tutorial"
+# The published URL. Change it if you host a copy elsewhere (e.g. rsync, see
+# CONTRIBUTING.md): instant navigation and the 404 page depend on it, and a
+# sub-path must be included.
+site_url = "https://memblin.github.io/pypackaging-tutorial/"
+repo_url = "https://github.com/memblin/pypackaging-tutorial"
 repo_name = "memblin/pypackaging-tutorial"
 edit_uri = "edit/main/docs/"
 # Theme overrides (wider page); paths are relative to docs/.
