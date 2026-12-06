@@ -20,7 +20,7 @@ About 3 hours; budget 3.5 if you do every exercise.
 
 ## Prerequisites
 
-* [uv](https://docs.astral.sh/uv/) installed.
+* [uv installed](https://docs.astral.sh/uv/getting-started/installation/).
 * git.
 * Python is not required up front: uv installs the interpreter the project asks for.
 

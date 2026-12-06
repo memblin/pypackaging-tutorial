@@ -7,6 +7,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [Python Enhancement Proposals](https://peps.python.org/): index of the PEPs the guide cites.
 - [PyPA specifications](https://packaging.python.org/en/latest/specifications/): the packaging standards the guide follows.
 - [uv documentation](https://docs.astral.sh/uv/): the tool the build is driven by.
+- [Installing uv](https://docs.astral.sh/uv/getting-started/installation/): installers and package-manager options for the prerequisite.
 
 ## The mental model
 
