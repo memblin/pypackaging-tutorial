@@ -8,7 +8,7 @@ Most packaging confusion is not knowing which layer a tool lives at.
 
 | Layer | Job | Examples |
 |---|---|---|
-| Frontend | What you type; creates an isolated env, calls the backend | `uv build`, `python -m build`, `pip wheel` |
+| Frontend | What you type; creates an isolated env, calls the backend | `uv build`, `python -m build`, `pip wheel`, `hatch build`, `pdm build`, `poetry build` |
 | Backend | A PEP 517 hook that produces the sdist and wheel | `hatchling.build`, `setuptools.build_meta`, `uv_build`, `poetry.core.masonry.api` |
 | Installer | Unpacks a wheel into an environment | `pip`, `uv pip`; `uv sync` also installs |
 
