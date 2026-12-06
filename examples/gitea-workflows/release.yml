@@ -22,7 +22,7 @@
 #     PRIVATE_CA_PEM to your CA's PEM certificate (public, not a secret); the
 #     "Trust private CA" step adds it to the container's trust store. Unset, the
 #     step is skipped. It stays in the workflow on purpose: runner-wide CA
-#     config also reaches other repos' jobs. See the private-CA gotcha in the guide.
+#     config also reaches other repos' jobs.
 #   - No trusted publishing: Gitea has no PyPI OIDC trust and does not support
 #     the id-token permission. `environment:` is ignored too. Publishing uses
 #     a personal access token instead.
