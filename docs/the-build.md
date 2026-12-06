@@ -260,7 +260,7 @@ Gotchas:
   NOT allow" them. The private test index in
   [exercise 12](exercises.md#12-publish-and-consume) accepted both
   `0.1.1.dev1+g<sha>` and a dirty `.d<date>` build. Tags-only publishing is your
-  policy: the release template's `v*` trigger.
+  policy, not the index's.
 - **Dev uploads don't reach users by default.** `uv add` from that index still
   picked `0.1.0`: installers skip pre-releases (`.devN`) unless asked (PEP 440).
 
@@ -329,9 +329,9 @@ private index; a CA that only your network needs belongs in your own `uv.toml`.
 alternative, `SSL_CERT_FILE`, points uv at one PEM bundle and replaces its
 default roots.
 
-### `fetch-depth: 0` in CI
+### Shallow clones
 
-`actions/checkout` fetches one commit, no tags, by default:
+hatch-vcs needs the tags. A shallow clone has none, and builds anyway:
 
 ```console
 $ git clone --depth 1 file:///tmp/pkgtut-walk /tmp/pkgtut-shallow
@@ -340,11 +340,12 @@ $ cd /tmp/pkgtut-shallow && uv build
 Successfully built dist/tkc_packdemo-0.1.dev1+gb99b86639-py3-none-any.whl
 ```
 
-Wrong version, no error. Every job that builds sets `fetch-depth: 0`.
+Wrong version, no error. Build from a full clone; CI checkouts are shallow by
+default (`actions/checkout` needs `fetch-depth: 0`).
 
 ### Testing the built wheel
 
-CI's `test-wheel` job tests the wheel, not `src/`:
+Test the wheel, not `src/`:
 
 ```console
 $ rm -rf dist && uv build
@@ -356,16 +357,6 @@ $ uv run --isolated --no-project --with dist/*.whl --with pytest pytest
 
 `--no-project` skips the editable install and src layout keeps the source off
 `sys.path`, so only the wheel is importable. `dist/*.whl` must match one file.
-
-### CI layout
-
-`.github/workflows/ci.yml`: lint, tests on Python 3.11–3.15, build plus
-`twine check`, `test-wheel`. Actions are SHA-pinned. `docs.yml` deploys this site.
-
-This repo publishes nothing: its tags only version the tutorial. Release
-workflows for *your* project are templates in `examples/`, outside the
-directories CI reads, so they never run here. `examples/workflows/release.yml`
-builds on `v*` tags and publishes to `vars.PUBLISH_URL` with stored secrets.
 
 ### pre-commit
 
@@ -379,8 +370,5 @@ friends before each commit; CI stays the gate.
    config from this repo's `pyproject.toml`; set `dynamic = ["version"]`, the
    `version-file` path, the wheel `packages`, and gitignore `_version.py`.
 3. `uv add --dev pytest pytest-cov ruff ty`.
-4. Copy `.github/workflows/ci.yml`. To publish on
-   tags, add the matching release template from `examples/` and set its
-   variables and secrets.
-5. `git tag -a v0.1.0 -m v0.1.0 && rm -rf dist && uv build`, and check the
+4. `git tag -a v0.1.0 -m v0.1.0 && rm -rf dist && uv build`, and check the
    version in the file names.
