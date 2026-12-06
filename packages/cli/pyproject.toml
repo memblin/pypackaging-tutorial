@@ -40,10 +40,9 @@ color = [
 packdemo = "tkc_packdemo_cli.cli:main"
 
 [project.urls]
-# GHE_HOST is a placeholder; see CONTRIBUTING.md "Before the first push"
-Homepage = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Source = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Issues = "https://GHE_HOST/memblin/pypackaging-tutorial/issues"
+Homepage = "https://github.com/memblin/pypackaging-tutorial"
+Source = "https://github.com/memblin/pypackaging-tutorial"
+Issues = "https://github.com/memblin/pypackaging-tutorial/issues"
 
 [tool.uv.sources]
 # Resolve core from this workspace (editable), not from an index.

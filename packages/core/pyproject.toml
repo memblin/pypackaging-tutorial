@@ -31,10 +31,9 @@ plain = "tkc_packdemo_core.formatters:plain"
 json = "tkc_packdemo_core.formatters:json"
 
 [project.urls]
-# GHE_HOST is a placeholder; see CONTRIBUTING.md "Before the first push"
-Homepage = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Source = "https://GHE_HOST/memblin/pypackaging-tutorial"
-Issues = "https://GHE_HOST/memblin/pypackaging-tutorial/issues"
+Homepage = "https://github.com/memblin/pypackaging-tutorial"
+Source = "https://github.com/memblin/pypackaging-tutorial"
+Issues = "https://github.com/memblin/pypackaging-tutorial/issues"
 
 [tool.hatch.version]
 source = "vcs"
