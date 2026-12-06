@@ -358,10 +358,25 @@ PAT. One-time setup in your project:
 !!! warning "Gotcha: Gitea behind a private CA"
     Job containers trust only public CAs, so checkout fails with
     `SSL certificate verification failed: certificate signer not trusted`.
-    Fix the runner, not the workflow: mount the host's CA bundle into every job
-    container with act_runner's `container.volumes`, and set `SSL_CERT_FILE`
-    (uv ships its own roots) and `NODE_EXTRA_CA_CERTS` in `runner.envs`. See the
-    [act_runner example config](https://gitea.com/gitea/act_runner/src/branch/main/internal/pkg/config/config.example.yaml).
+    Fix the runner, not the workflow. In the runner's `config.yaml`, mount the
+    host's CA bundle into every job container and point uv (which ships its own
+    roots) and Node at it:
+
+    ```yaml
+    runner:
+      envs:
+        SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt
+    container:
+      options: --volume /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/certs/ca-certificates.crt:ro
+      valid_volumes:
+        - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:ro
+    ```
+
+    The source path is a RHEL-family host's bundle; on Debian or Ubuntu hosts it
+    is `/etc/ssl/certs/ca-certificates.crt`. The runner reads the file only when
+    started with `-c config.yaml`. Restart it after the change. See the
+    [Gitea runner example config](https://gitea.com/gitea/runner/raw/branch/main/internal/pkg/config/config.example.yaml).
 
 ### pre-commit
 

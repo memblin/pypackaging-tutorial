@@ -14,8 +14,10 @@
 #     `vm:host` label runs on the VM directly.
 #   - Gitea behind a private CA: job containers trust only public CAs, so
 #     checkout (and uv publish) fail TLS verification. Make the runner trust
-#     your CA (act_runner container.volumes for the bundle, runner.envs for
-#     SSL_CERT_FILE and NODE_EXTRA_CA_CERTS); keep it out of the workflow.
+#     your CA in its config.yaml (container.options: --volume <bundle>:
+#     /etc/ssl/certs/ca-certificates.crt:ro, the bundle in container.valid_volumes,
+#     runner.envs for SSL_CERT_FILE and NODE_EXTRA_CA_CERTS); keep it out of
+#     the workflow. See the private-CA gotcha in the guide.
 name: CI
 
 on:
