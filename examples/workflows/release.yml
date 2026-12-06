@@ -1,3 +1,9 @@
+# TEMPLATE: a tag-triggered release workflow for YOUR project.
+# It never runs in this repo (it lives outside .github/workflows/), and this
+# repo publishes nothing: its tags only version the tutorial. To use it, copy
+# it to .github/workflows/release.yml in your project and set the variables
+# and secrets described below.
+
 name: Release
 
 on:
@@ -20,7 +26,7 @@ permissions:
 #
 # Why secrets and not trusted publishing
 # --------------------------------------
-# This repo runs on GitHub Enterprise Server. PyPI's trusted publishers are
+# Written for GitHub Enterprise Server. PyPI's trusted publishers are
 # GitHub Actions on github.com, GitLab.com, Google Cloud and ActiveState; GHES
 # and self-managed GitLab are not supported (pypi/warehouse#18970), so
 # credentials must be stored as secrets. GHES runners may also have
