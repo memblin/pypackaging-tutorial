@@ -99,7 +99,7 @@ Or `secrets.PYPI_API_TOKEN` in a workflow on github.com.
 
 **Why it bites:** Tokens leak through logs, malware and compromised CI. Trusted publishing mints credentials that expire within 15 minutes. PyPI reported in late 2025 that just over 20% of uploads in the prior year used it.
 
-**Do instead:** On github.com or gitlab.com, use a trusted publisher in a separate `publish` job with `id-token: write`. Caveat: PyPI does not support GitHub Enterprise Server or self-managed GitLab. There you need a token, so scope it to one project and store it as a CI secret, as this repo does. See [the build](../the-build.md).
+**Do instead:** On github.com or gitlab.com, use a trusted publisher in a separate `publish` job with `id-token: write`. Caveat: PyPI does not support GitHub Enterprise Server or self-managed GitLab. There you need a token, so scope it to one project and store it as a CI secret, as the release templates in `examples/` do. See [Publishing](../the-build.md#publishing).
 
 **Source:** [PyPI security model](https://docs.pypi.org/trusted-publishers/security-model/), [PyPI 2025 in review](https://blog.pypi.org/posts/2025-12-31-pypi-2025-in-review/), [GHES request](https://github.com/pypi/warehouse/issues/18970).
 
