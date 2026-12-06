@@ -168,8 +168,9 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-an
 | `+gb99b86639` | local version label: `g` + commit hash |
 | `.d20261205` | uncommitted changes, dated |
 
-Anything not built from a clean tag carries a local label, which public indexes
-reject. Only tags publish.
+!!! info "Only tags publish"
+    **Anything not built from a clean tag carries a local label, which public
+    indexes reject. Only tags publish.**
 
 **7. Publish.** See [Publishing](#publishing).
 
