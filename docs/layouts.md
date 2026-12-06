@@ -1,6 +1,7 @@
 # Layouts
 
-Each variant is a permanent branch; its diff from `main` is the lesson.
+Each variant is a permanent branch that changes one thing about `main`. Its diff
+lists every edit that change needs; the sections below explain why.
 
 ```console
 $ git diff main..origin/layout/flat    # origin/<branch> works in a fresh clone
