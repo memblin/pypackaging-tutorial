@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `layout/flat`: the package sits at the repo root (flat layout). Compare with `git diff main..layout/flat`.
+> You are on `layout/flat`: the package sits at the repo root (flat layout). Compare with `git diff origin/main..HEAD`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a
