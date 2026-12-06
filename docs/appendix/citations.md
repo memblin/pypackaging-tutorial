@@ -26,7 +26,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 ## How we got here
 
 - [PyPA history](https://www.pypa.io/en/latest/history/): dated timeline of distutils, setuptools, virtualenv, pip and wheels.
-- [What's new in Python 2.0](https://docs.python.org/3/whatsnew/2.0.html): distutils enters the standard library.
+- [What's new in Python 2.0](https://docs.python.org/3/whatsnew/2.0.html): describes distutils as a new part of the standard library. It first shipped in Python 1.6, weeks earlier (PyPA history, above).
 - [What's new in Python 3.12](https://docs.python.org/3/whatsnew/3.12.html): distutils removed; setuptools no longer pre-installed.
 - [Setuptools changelog](https://setuptools.pypa.io/en/latest/history.html): `easy_install` removal.
 - [PEP 405](https://peps.python.org/pep-0405/): `venv` in the standard library.
@@ -35,7 +35,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [PEP 668](https://peps.python.org/pep-0668/): externally managed environments.
 - [PEP 632](https://peps.python.org/pep-0632/): distutils deprecation.
 - [PEP 723](https://peps.python.org/pep-0723/): inline script metadata.
-- [PEP 639](https://peps.python.org/pep-0639/): SPDX license expressions.
+- [PEP 639](https://peps.python.org/pep-0639/): SPDX license expressions. Approval date (August 2024) from the [core metadata history](https://packaging.python.org/en/latest/specifications/core-metadata/#history).
 - [PEP 751](https://peps.python.org/pep-0751/): the `pylock.toml` lock format.
 - [pylock.toml specification](https://packaging.python.org/en/latest/specifications/pylock-toml/): the lock file format as specified.
 - [Is setup.py deprecated?](https://packaging.python.org/en/latest/discussions/setup-py-deprecated/): replacements for each `python setup.py` command.
