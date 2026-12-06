@@ -9,8 +9,13 @@
 #     act_runner); change it to yours. `container:` pins the job image to
 #     Gitea's runner image (docker.gitea.com/runner-images:ubuntu-latest, the
 #     counterpart of GitHub's ubuntu-latest, with git and Node 24) so the
-#     workflow, not the runner config, decides the environment. act_runner honors it only for docker-mode labels
-#     (e.g. `vm:docker://...`); a `vm:host` label runs on the VM directly.
+#     workflow, not the runner config, decides the environment. act_runner
+#     honors it only for docker-mode labels (e.g. `vm:docker://...`); a
+#     `vm:host` label runs on the VM directly.
+#   - Gitea behind a private CA: job containers trust only public CAs, so
+#     checkout (and uv publish) fail TLS verification. Make the runner trust
+#     your CA (act_runner container.volumes for the bundle, runner.envs for
+#     SSL_CERT_FILE and NODE_EXTRA_CA_CERTS); keep it out of the workflow.
 #   - Gitea has no Pages. This workflow only builds the site, to catch broken
 #     docs on push and pull request. To publish, uncomment the rsync step at the
 #     bottom (same command as CONTRIBUTING.md); set site_url in zensical.toml
