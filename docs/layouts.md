@@ -1,7 +1,9 @@
 # Layouts
 
-Each variant is a permanent branch that changes one thing about `main`. Its diff
-lists every edit that change needs; the sections below explain why.
+Each variant is a permanent branch that makes one design change to `main`. Expect
+its diff to touch several files, because moving a package or swapping a backend
+also updates the config that points at it. The sections below explain why each
+change matters.
 
 ```console
 $ git diff main..origin/layout/flat    # origin/<branch> works in a fresh clone
