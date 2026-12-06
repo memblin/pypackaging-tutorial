@@ -57,11 +57,13 @@ shows all of those edits; [Layouts](layouts.md) explains why the change matters.
 | `layout/workspace` | uv workspace: two packages, one lock, one tag |
 | `contrast/uv-build-static` | uv's own `uv_build` backend with a static version |
 
+Clone the repository (linked at the top right of every page), then:
+
 ```sh
-git clone https://GHE_HOST/memblin/pypackaging-tutorial.git && cd pypackaging-tutorial
+cd pypackaging-tutorial
 uv sync && uv run packdemo --version
 git diff main..origin/layout/flat    # a variant's diff, without switching
 ```
 
 !!! note
-    `uv sync` also installs the `dev` dependency group; `docs` is opt-in (`--group docs`). See [CONTRIBUTING.md](https://GHE_HOST/memblin/pypackaging-tutorial/blob/main/CONTRIBUTING.md) for previewing this site.
+    `uv sync` also installs the `dev` dependency group; `docs` is opt-in (`--group docs`). Preview this site locally with `uv run --group docs zensical serve`.
