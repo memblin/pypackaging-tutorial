@@ -7,9 +7,6 @@ survey. It's a short history of the patterns you'll still meet in the wild, plus
 small set of patterns that have made packaging predictable in day-to-day systems
 engineering work. The core path takes about an hour; the rest is reference. For Python engineers new to packaging, or anyone who wants a refresher.
 
-**Read the guide:** <https://GHE_HOST/pages/memblin/pypackaging-tutorial/>
-(or preview it locally; see [CONTRIBUTING.md](CONTRIBUTING.md)).
-
 | Branch | What it shows |
 |---|---|
 | `main` | src layout, hatchling + hatch-vcs, version from the git tag |
