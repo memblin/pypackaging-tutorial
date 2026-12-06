@@ -17,7 +17,7 @@
 #     PRIVATE_CA_PEM to your CA's PEM certificate (public, not a secret); the
 #     "Trust private CA" step adds it to the container's trust store. Unset, the
 #     step is skipped. It stays in the workflow on purpose: runner-wide CA
-#     config also reaches other repos' jobs. See the private-CA gotcha in the guide.
+#     config also reaches other repos' jobs.
 #   - Gitea has no Pages. This workflow only builds the site, to catch broken
 #     docs on push and pull request. To publish, uncomment the rsync step at the
 #     bottom (same command as CONTRIBUTING.md); set site_url in zensical.toml
