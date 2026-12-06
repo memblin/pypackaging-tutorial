@@ -6,11 +6,11 @@ This file is for people improving the **guide and the demo repo**, not for learn
 
 | Path | What it is |
 |---|---|
-| `docs/` | The guide and exercises. Single source of truth; the README only links to it. |
+| `docs/` | The guide and exercises. Single source of truth. |
 | `zensical.toml` | Docs site config. |
 | `src/tkc_packdemo/`, `tests/` | The demo package the guide builds and tests. It is never published from this repo. |
 | `pyproject.toml`, `uv.lock` | Project metadata, dependency groups, and the lock. |
-| `.github/workflows/`, `.gitea/workflows/` | CI and docs workflows for each host. |
+| `.gitea/workflows/` | CI and docs workflows. |
 | `examples/` | Release-workflow templates for readers' own projects. They never run here. |
 | Branches `layout/*`, `contrast/*` | Permanent variants of `main`, each carrying one change. |
 
