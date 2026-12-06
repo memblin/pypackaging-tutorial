@@ -78,8 +78,8 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gfd8b6401d.d20261205-py3-none-an
 
 ```sh
 git clone --depth 1 --no-tags "$REPO" ../shallow && cd ../shallow
-git tag
-uv build 2>&1 | tail -1
+git tag                       # prints nothing: no tags
+uv build 2>&1 | tail -1       # wrong version, and no error
 git fetch --unshallow --tags && git tag
 rm -rf dist && uv build 2>&1 | tail -1
 cd ../pkgtut-ex
@@ -205,10 +205,10 @@ git switch layout/flat
 sed -i 's|^packages = \["tkc_packdemo"\]|&\nexclude = ["tkc_packdemo/data"]|' pyproject.toml
 rm -rf dist && uv build 2>&1 | tail -1
 unzip -l dist/*.whl | grep -c units.json
-uv run pytest -q
-uv run --isolated --no-project --with dist/*.whl --with pytest pytest -q 2>&1 | tail -1
-uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1
-git checkout -- . && git clean -fdq && rm -rf dist
+uv run pytest -q    # passes: editable install
+uv run --isolated --no-project --with dist/*.whl --with pytest pytest -q 2>&1 | tail -1             # fails on purpose
+uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1   # false green
+git checkout -- . && git clean -fdxq
 ```
 
 ```text
@@ -224,8 +224,8 @@ Repeat the break on `main`, where the package lives under `src/`:
 git switch main
 sed -i 's|^packages = \["src/tkc_packdemo"\]|&\nexclude = ["src/tkc_packdemo/data"]|' pyproject.toml
 rm -rf dist && uv build 2>&1 | tail -1
-uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1
-git checkout -- . && git clean -fdq && rm -rf dist
+uv run --isolated --no-project --with dist/*.whl --with pytest python -m pytest -q 2>&1 | tail -1   # fails on purpose
+git checkout -- . && git clean -fdxq
 ```
 
 ```text
@@ -271,8 +271,8 @@ import tkc, tkc.packdemo, tkc.otherdemo
 print(tkc.__path__)
 print(tkc.__file__)
 print(tkc.otherdemo.hello())"
-uv run --isolated --no-project --with ../tkc-otherdemo/dist/*.whl python -c "import tkc.packdemo" 2>&1 | tail -1
-git checkout -- . && git clean -fdq && rm -rf dist
+uv run --isolated --no-project --with ../tkc-otherdemo/dist/*.whl python -c "import tkc.packdemo" 2>&1 | tail -1   # fails on purpose
+git checkout -- . && git clean -fdxq
 ```
 
 ```text
@@ -301,7 +301,7 @@ sed -i 's/{text} = {seconds}s/{text} -> {seconds}s/' packages/core/src/tkc_packd
 uv run packdemo 1h30m
 rm -rf dist && uv build --all-packages 2>&1 | tail -4
 unzip -p dist/tkc_packdemo_cli-*.whl '*/METADATA' | grep -E '^(Name|Requires-Dist)'
-git checkout -- . && git clean -fdq && rm -rf dist
+git checkout -- . && git clean -fdxq
 ```
 
 ```text
@@ -327,10 +327,10 @@ Requires-Dist: rich>=15.0.0; extra == 'color'
 ```sh
 git switch contrast/uv-build-static
 sed -i 's/^version = "0.1.0"/dynamic = ["version"]/' pyproject.toml
-uv build 2>&1 | tail -9
+uv build 2>&1 | tail -9    # fails on purpose
 git checkout -- pyproject.toml
 uv version --bump minor
-git checkout -- . && git clean -fdq && rm -rf dist
+git checkout -- . && git clean -fdxq
 ```
 
 ```text
@@ -357,9 +357,9 @@ tkc-packdemo 0.1.0 => 0.2.0
 git switch main
 time uv run ty check
 uv add --dev mypy
-time uv run mypy --strict src tests
+time uv run mypy --strict src tests    # fails on purpose: rich is not installed
 uv sync --extra color && uv run mypy --strict src tests
-git checkout -- . && uv sync
+git checkout -- . && git clean -fdxq && uv sync
 ```
 
 ```text
