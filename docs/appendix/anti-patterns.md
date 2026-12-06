@@ -80,7 +80,7 @@ Or a `pyproject.toml` containing only `[tool.*]` tables.
 
 **Why it bites:** The current directory comes first on `sys.path`, so your working copy shadows the installed package. Imports "work in editable installations but not regular installations". A data file missing from the wheel is never noticed, until a user hits it.
 
-**Do instead:** Use the src layout and run tests against an installed wheel, as this repo's `test-wheel` CI job does. See [layouts](../layouts.md).
+**Do instead:** Use the src layout and run tests against an installed wheel, as the last step of this repo's CI does (`.gitea/workflows/ci.yml`). See [layouts](../layouts.md).
 
 **Source:** [src vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/), [pytest good practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html).
 

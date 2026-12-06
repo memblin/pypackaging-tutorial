@@ -1,6 +1,10 @@
 # Contributing
 
-This file is for people improving the **guide and the demo repo**, not for learners. If you are here to learn packaging, read the rendered guide at <https://memblin.github.io/pypackaging-tutorial/> (the source is in `docs/`).
+This file is mostly the maintainer's own notes: how the guide and the demo repo are built, checked and published. If you are here to learn packaging, read the guide at <https://memblin.github.io/pypackaging-tutorial/> (the source is in `docs/`).
+
+Issues and pull requests are welcome and will be read. The project has a narrow, deliberate scope, though: one opinionated packaging setup, plus enough history to recognize everything else. Changes that widen that scope, swap the recommended tools or add more alternatives may be declined even when they are correct. For anything bigger than a fix, open an issue first.
+
+Remotes, as the maintainer has them: `origin` is a private Gitea, where day-to-day work is pushed and CI runs; `github` is the public repo, <https://github.com/memblin/pypackaging-tutorial>. In a clone from GitHub, `origin` is the public repo.
 
 ## 1. Repo map
 
@@ -108,6 +112,13 @@ git push origin layout/flat layout/namespace layout/workspace contrast/uv-build-
 cd - && git worktree remove --force ../variants
 ```
 
+Then mirror the public refs to GitHub. Force-push the tag only if it moved:
+
+```sh
+git push github main layout/flat layout/namespace layout/workspace contrast/uv-build-static
+git push --force github v0.1.0
+```
+
 Worktrees share branch refs, so after this your main checkout's local variant branches already match the pushed ones. `git switch -C` resets each local variant branch to `origin` first. Push any unpushed work on a variant branch before you start, or `-C` will discard it.
 
 ## 9. Publish to GitHub Pages
@@ -121,7 +132,7 @@ rm -rf site && uv run --group docs zensical build --clean
 touch site/.nojekyll    # without it, Pages runs Jekyll, which drops paths starting with _
 git worktree add --orphan -b gh-pages ../pages    # git 2.42+
 cp -r site/. ../pages/
-cd ../pages && git add -A && git commit -m "Publish docs" && git push -u origin gh-pages
+cd ../pages && git add -A && git commit -m "Publish docs" && git push -u github gh-pages
 cd -
 ```
 
@@ -132,11 +143,11 @@ Every later publish:
 ```sh
 rm -rf site && uv run --group docs zensical build --clean && touch site/.nojekyll
 cd ../pages && git rm -rq . && cp -r ../pypackaging-tutorial/site/. .
-git add -A && git commit -m "Publish docs" && git push
+git add -A && git commit -m "Publish docs"; git push
 cd -
 ```
 
-`git rm -rq .` empties the branch first, so pages removed from the guide disappear from the site. If nothing changed, `git commit` says so and nothing is pushed. `../pages` is a worktree of this repo; keep it, or recreate it with `git worktree add ../pages gh-pages`.
+`git rm -rq .` empties the branch first, so pages removed from the guide disappear from the site. `gh-pages` goes to `github` only: Gitea has no Pages. If nothing changed, `git commit` says so and the push is a no-op. `../pages` is a worktree of this repo; keep it, or recreate it with `git worktree add ../pages gh-pages`.
 
 ## 10. Releasing
 
