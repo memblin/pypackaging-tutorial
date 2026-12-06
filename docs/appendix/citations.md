@@ -143,8 +143,10 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [Zensical](https://zensical.org/docs/get-started/): the docs site generator.
 - [pytest](https://docs.pytest.org/en/stable/): the test runner.
 - [ruff](https://docs.astral.sh/ruff/): linter and formatter.
-- [mypy](https://mypy.readthedocs.io/en/stable/): the type checker used here.
-- [ty](https://docs.astral.sh/ty/): Astral's type checker.
+- [ty](https://docs.astral.sh/ty/): Astral's type checker, used here.
+- [ty configuration reference](https://docs.astral.sh/ty/reference/configuration/): `src.include`, `analysis.allowed-unresolved-imports`, `terminal.error-on-warning`.
+- [ruff flake8-annotations (`ANN`)](https://docs.astral.sh/ruff/rules/#flake8-annotations-ann): requires annotations, which ty does not enforce.
+- [mypy](https://mypy.readthedocs.io/en/stable/): the most widely deployed checker; exercise 11 compares it with ty.
 - [pypiron](https://pypiron.com/): the ephemeral package index; see its [configuration](https://pypiron.com/reference/configuration/) and [publish and install](https://pypiron.com/guides/publish-install/) guides.
 - [Gitea Actions](https://docs.gitea.com/usage/actions/overview): the CI system; see also [Gitea runner](https://docs.gitea.com/runner/) and the [GitHub Actions comparison](https://docs.gitea.com/usage/actions/comparison).
 - [Gitea PyPI registry](https://docs.gitea.com/usage/packages/pypi): the built-in package index.
