@@ -16,6 +16,14 @@ Enough to build, version and test this setup, and wire it into CI, in your own p
 
 ### Reference: read when you need it
 
+!!! quote "In a hurry?"
+    Really, don't stop here if you're in a hurry. This is good reference
+    information, but it's not must-have information for the Python packaging
+    journey if you just need to package something quickly. At most, if you are
+    modernizing an older Python package build configuration, the
+    [Recognition table](history.md#recognition-table) might help now. Otherwise,
+    stay on the core path and circle back to this later.
+
 Each page stands alone. Open one when the situation comes up.
 
 | Page | Read it when |

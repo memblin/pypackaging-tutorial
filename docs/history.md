@@ -1,6 +1,6 @@
 # How we got here
 
-You will meet every era below in real repositories. Dates are the year of first PyPI release, PEP creation, or acceptance as stated per row; PEP numbers link to the standard.
+You will meet every era below in real repositories. Dates are the year of first PyPI release, PEP creation or acceptance, or [PyPA's history](https://www.pypa.io/en/latest/history/), as stated per row; PEP numbers link to the standard.
 
 ## Chronology
 
@@ -19,7 +19,7 @@ You will meet every era below in real repositories. Dates are the year of first 
 | 2021 | [PEP 660](https://peps.python.org/pep-0660/) editable installs via backends; [PEP 668](https://peps.python.org/pep-0668/) externally-managed environments | `pip install -e .` without `setup.py`; why `pip install` errors on distro Pythons |
 | 2022 | Hatch 1.0 (rewrite), hatchling 0.8 | The backend used here |
 | 2024 | uv (first release 2024-02-15) | One tool for env, lock, build, publish |
-| 2024-2025 | Accepted: [PEP 723](https://peps.python.org/pep-0723/) inline script metadata (Jan 2024), [PEP 735](https://peps.python.org/pep-0735/) dependency groups (Oct 2024), [PEP 639](https://peps.python.org/pep-0639/) SPDX license expressions (spec updated Dec 2024; created 2019), [PEP 751](https://peps.python.org/pep-0751/) `pylock.toml` (Mar 2025) | The current standards baseline |
+| 2024-2025 | Accepted: [PEP 723](https://peps.python.org/pep-0723/) inline script metadata (Jan 2024), [PEP 735](https://peps.python.org/pep-0735/) dependency groups (Oct 2024), [PEP 639](https://peps.python.org/pep-0639/) SPDX license expressions (Aug 2024; created 2019), [PEP 751](https://peps.python.org/pep-0751/) `pylock.toml` (Mar 2025) | The current standards baseline |
 
 `distutils` was deprecated in 3.10 and removed in 3.12 ([PEP 632](https://peps.python.org/pep-0632/)); 3.12 also stopped pre-installing setuptools in new venvs.
 
