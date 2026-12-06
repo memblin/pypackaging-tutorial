@@ -17,7 +17,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [Binary distribution format](https://packaging.python.org/en/latest/specifications/binary-distribution-format/): what a wheel contains.
 - [PEP 427](https://peps.python.org/pep-0427/): original wheel format proposal.
 - [Entry points specification](https://packaging.python.org/en/latest/specifications/entry-points/): how `[project.scripts]` becomes a command.
-- [PEP 503](https://peps.python.org/pep-0503/): the simple repository API that indexes serve.
+- [Simple repository API](https://packaging.python.org/en/latest/specifications/simple-repository-api/): the index API that indexes serve (originally PEP 503).
 - [Core metadata specification](https://packaging.python.org/en/latest/specifications/core-metadata/): the `METADATA` fields in a wheel.
 - [PEP 735](https://peps.python.org/pep-0735/): dependency groups are not shipped in metadata.
 - [uv: dependency groups](https://docs.astral.sh/uv/concepts/projects/dependencies/#default-groups): `dev` is synced by default; other groups need `--group`.
@@ -52,7 +52,7 @@ Sources the guide relies on, grouped by page. All links were checked on 2026-12-
 - [Node.js `NODE_EXTRA_CA_CERTS`](https://nodejs.org/api/cli.html#node_extra_ca_certsfile): extra CAs for Node-based actions.
 - [update-ca-certificates(8)](https://manpages.debian.org/stable/ca-certificates/update-ca-certificates.8.en.html): merges `/usr/local/share/ca-certificates` into Debian's bundle.
 - [PEP 440](https://peps.python.org/pep-0440/): version scheme; [local versions](https://peps.python.org/pep-0440/#local-version-identifiers) must not be accepted by public indexes.
-- [PEP 503](https://peps.python.org/pep-0503/): simple index layout behind `--index` examples.
+- [Simple repository API](https://packaging.python.org/en/latest/specifications/simple-repository-api/): simple index layout behind `--index` examples.
 - [PEP 751](https://peps.python.org/pep-0751/): `pylock.toml` as the portable lock format.
 - [PEP 660](https://peps.python.org/pep-0660/): editable installs.
 - [uv build backend](https://docs.astral.sh/uv/concepts/build-backend/): `uv_build` supports static metadata only.
