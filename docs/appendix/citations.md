@@ -58,6 +58,7 @@ Sources the guide relies on, grouped by page, then the tools used across pages. 
 - [hatchling history](https://hatch.pypa.io/latest/history/hatchling/): 1.27.0 made core metadata 2.4 (PEP 639 license fields) the default.
 - [Dependency specifiers](https://packaging.python.org/en/latest/specifications/dependency-specifiers/): version ranges and environment markers.
 - [PEP 592](https://peps.python.org/pep-0592/): yanked releases.
+- [PyPI classifiers](https://pypi.org/classifiers/): PyPI rejects uploads with a `Private ::` classifier.
 - [Hatch build configuration](https://hatch.pypa.io/latest/config/build/): file selection from `.gitignore`, and `include` for the sdist.
 - [uv issue 11718](https://github.com/astral-sh/uv/issues/11718): the static-metadata limitation, stated by the uv maintainers.
 - [uv project init](https://docs.astral.sh/uv/concepts/projects/init/): `uv_build` is the default backend for packaged projects.

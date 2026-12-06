@@ -191,7 +191,7 @@ Successfully built dist/tkc_packdemo-0.1.1.dev1+gb99b86639.d20261205-py3-none-an
 |---|---|
 | `[build-system]` | PEP 518. What a frontend installs into an isolated env to build, and which PEP 517 backend to call. `hatchling>=1.27` writes PEP 639 license fields (core metadata 2.4+; see [hatchling history](https://hatch.pypa.io/latest/history/hatchling/)). |
 | `[project]` | PEP 621 core metadata. `name` can never be dynamic; `version` is, via `dynamic = ["version"]`. |
-| `description`, `readme`, `authors`, `keywords`, `classifiers` | Index-page metadata. `readme` becomes the long description. Classifiers are searchable labels; installers ignore them. |
+| `description`, `readme`, `authors`, `keywords`, `classifiers` | Index-page metadata. `readme` becomes the long description. Classifiers are searchable labels; installers ignore them. For an internal package, add `"Private :: Do Not Upload"`: PyPI rejects any upload with a `Private ::` classifier, so a mistaken `uv publish` fails ([classifiers](https://pypi.org/classifiers/)). |
 | `license`, `license-files` | PEP 639: an SPDX expression plus the files to ship. Shows up as `License-Expression` and `dist-info/licenses/LICENSE`. No `License ::` classifiers. |
 | `requires-python` | Installers refuse the package on older Pythons. Set it to the oldest version you test ([testing the built wheel](#testing-the-built-wheel)). |
 | `dependencies = []` | Runtime deps as ranges, not pins: `uv add` writes a floor (`rich>=15.0.0`); libraries should avoid upper caps. Markers limit a dependency to some environments: `tomli>=2; python_version < "3.11"` ([dependency specifiers](https://packaging.python.org/en/latest/specifications/dependency-specifiers/)). Zero here on purpose. |
