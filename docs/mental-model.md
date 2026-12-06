@@ -90,12 +90,26 @@ The distribution name is what you `pip install`; the import name is what you `im
 
 ## Extras vs dependency groups
 
+Both are named lists of dependencies beyond `[project] dependencies`. You choose
+the names; nothing is predefined except that uv installs a group named `dev` by
+default.
+
+- **An extra** is an optional *feature* of your package. `tkc-packdemo[color]` is
+  not a separate package: it is the same `tkc-packdemo` wheel, plus an
+  instruction to also install the `color` list (here, `rich`). The code has to
+  work without it, which is why `cli.py` falls back to plain `print` when `rich`
+  is missing.
+- **A dependency group** is tooling for people *working on* the project: tests,
+  linters, docs. Groups never leave the repo, so users never see them.
+
 | | Extras | Dependency groups |
 |---|---|---|
 | Table | `[project.optional-dependencies]` | `[dependency-groups]` |
 | Standard | [Core metadata](https://packaging.python.org/en/latest/specifications/core-metadata/) | [PEP 735](https://peps.python.org/pep-0735/) |
 | Ships in the wheel | Yes (`Provides-Extra`, `Requires-Dist`) | Never |
-| Audience | Users: `pip install tkc-packdemo[color]` | Developers: `dev`, `docs` |
+| Audience | Users who want the feature | Developers: `dev`, `docs` |
+| Add one | `uv add --optional color rich` | `uv add --dev pytest`, `uv add --group docs zensical` |
+| Install | `pip install "tkc-packdemo[color]"` | `uv sync` (`dev` only), `uv sync --group docs`, `pip install --group dev` (pip 25.1+) |
 
 Verify against the wheel above:
 
