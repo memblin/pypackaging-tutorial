@@ -373,7 +373,16 @@ PAT. One-time setup in your project:
       env:
         CA_PEM: ${{ vars.PRIVATE_CA_PEM }}
       run: |
-        printf '%s\n' "$CA_PEM" > /usr/local/share/ca-certificates/private-ca.crt
+        # Web forms mangle newlines (CRLF, one line, literal \n), so rebuild
+        # the PEM from its base64 body. One certificate per variable.
+        case "$CA_PEM" in *"BEGIN CERTIFICATE"*) ;; *)
+          echo "::error::PRIVATE_CA_PEM is not a PEM certificate"; exit 1;; esac
+        body=$(printf '%s' "$CA_PEM" | sed -e 's/\\n/ /g' \
+          -e 's/-----[A-Z ]*CERTIFICATE-----//g' | tr -d ' \r\n\t')
+        crt=/usr/local/share/ca-certificates/private-ca.crt
+        { echo '-----BEGIN CERTIFICATE-----'; printf '%s\n' "$body" | fold -w 64
+          echo '-----END CERTIFICATE-----'; } > "$crt"
+        openssl x509 -in "$crt" -noout -subject -enddate
         update-ca-certificates
         bundle=/etc/ssl/certs/ca-certificates.crt
         echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
@@ -384,7 +393,9 @@ PAT. One-time setup in your project:
     `SSL_CERT_FILE`, and Node-based actions need `NODE_EXTRA_CA_CERTS`. Values
     written to `$GITHUB_ENV` apply from the next step on. The paths are
     Debian's, matching the job image; adjust them if you change the image.
-    Without the variable, the step is skipped.
+    Paste the certificate as is: the step rebuilds it whatever happens to the
+    line endings, and prints its subject and expiry in the job log. Without
+    the variable, the step is skipped.
 
 ### pre-commit
 
