@@ -1,0 +1,5 @@
+/* Widen the page. The theme caps it at 61rem (1220px at 1920px wide),
+   leaving about a third of a 1080p screen as margin and wrapping tables. */
+.md-grid {
+  max-width: 76rem;
+}
