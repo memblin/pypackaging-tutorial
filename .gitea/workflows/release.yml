@@ -7,8 +7,9 @@
 #     SHA. zizmor flags this (unpinned-uses); accepted here on purpose.
 #   - runs-on: vm is the maintainer's runner label (AlmaLinux 10 VMs running
 #     act_runner); change it to yours. `container:` pins the job image to
-#     debian:13 so the workflow, not the runner config, decides the
-#     environment. act_runner honors it only for docker-mode labels
+#     Gitea's runner image (docker.gitea.com/runner-images:ubuntu-latest, the
+#     counterpart of GitHub's ubuntu-latest, with git and Node 24) so the
+#     workflow, not the runner config, decides the environment. act_runner honors it only for docker-mode labels
 #     (e.g. `vm:docker://...`); a `vm:host` label runs on the VM directly.
 #   - No trusted publishing: Gitea has no PyPI OIDC trust and does not support
 #     the id-token permission. `environment:` is ignored too. Publishing uses
@@ -38,15 +39,14 @@ jobs:
   release:
     runs-on: vm
     container:
-      image: docker.io/library/debian:13
+      image: docker.gitea.com/runner-images:ubuntu-latest
     steps:
-      # Bootstrap: the job runs in a bare debian:13 container with no
-      # git, curl or node. actions/checkout and setup-uv are node24 actions and
-      # act_runner runs them with the container's own `node`; Debian 13's apt
-      # nodejs is v20, on which setup-uv crashes at load. So: apt for the basics,
-      # then the official Node 24 tarball (SHA256-verified) into /usr/local.
-      # Idempotent: each part is skipped when already satisfied, so a runner
-      # image with Node >= 24 and git skips all of it.
+      # Bootstrap (a no-op on the runner image above): actions/checkout and
+      # setup-uv are node24 actions, and act_runner runs them with the
+      # container's own `node`. If you swap in a bare Debian/Ubuntu image (no
+      # git; apt nodejs older than 24, on which setup-uv crashes at load), this
+      # installs the basics via apt and the official Node 24 tarball
+      # (SHA256-verified) into /usr/local. Each part is skipped when satisfied.
       - name: Bootstrap container
         run: |
           need=""
