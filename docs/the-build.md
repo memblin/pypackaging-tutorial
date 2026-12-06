@@ -358,25 +358,33 @@ PAT. One-time setup in your project:
 !!! warning "Gotcha: Gitea behind a private CA"
     Job containers trust only public CAs, so checkout fails with
     `SSL certificate verification failed: certificate signer not trusted`.
-    Fix the runner, not the workflow. In the runner's `config.yaml`, mount the
-    host's CA bundle into every job container and point uv (which ships its own
-    roots) and Node at it:
+    Fix it in the workflow, not the runner. Runners are often shared, and
+    runner-wide settings (`runner.envs`, `container.options`) reach every
+    repo's jobs, including host-mode jobs on other distros. A CA path that
+    exists in a Debian container but not on a RHEL-family host breaks them.
+
+    Store the CA's PEM certificate (public, not a secret) as the Actions
+    variable `PRIVATE_CA_PEM`. This repo's Gitea workflows then run this step
+    after the bootstrap and before checkout:
 
     ```yaml
-    runner:
-      envs:
-        SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
-        NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt
-    container:
-      options: --volume /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/certs/ca-certificates.crt:ro
-      valid_volumes:
-        - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:ro
+    - name: Trust private CA
+      if: vars.PRIVATE_CA_PEM != ''
+      env:
+        CA_PEM: ${{ vars.PRIVATE_CA_PEM }}
+      run: |
+        printf '%s\n' "$CA_PEM" > /usr/local/share/ca-certificates/private-ca.crt
+        update-ca-certificates
+        bundle=/etc/ssl/certs/ca-certificates.crt
+        echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
+        echo "NODE_EXTRA_CA_CERTS=$bundle" >> "$GITHUB_ENV"
     ```
 
-    The source path is a RHEL-family host's bundle; on Debian or Ubuntu hosts it
-    is `/etc/ssl/certs/ca-certificates.crt`. The runner reads the file only when
-    started with `-c config.yaml`. Restart it after the change. See the
-    [Gitea runner example config](https://gitea.com/gitea/runner/raw/branch/main/internal/pkg/config/config.example.yaml).
+    `update-ca-certificates` covers git. uv ships its own roots, so it needs
+    `SSL_CERT_FILE`, and Node-based actions need `NODE_EXTRA_CA_CERTS`. Values
+    written to `$GITHUB_ENV` apply from the next step on. The paths are
+    Debian's, matching the job image; adjust them if you change the image.
+    Without the variable, the step is skipped.
 
 ### pre-commit
 

@@ -13,11 +13,11 @@
 #     honors it only for docker-mode labels (e.g. `vm:docker://...`); a
 #     `vm:host` label runs on the VM directly.
 #   - Gitea behind a private CA: job containers trust only public CAs, so
-#     checkout (and uv publish) fail TLS verification. Make the runner trust
-#     your CA in its config.yaml (container.options: --volume <bundle>:
-#     /etc/ssl/certs/ca-certificates.crt:ro, the bundle in container.valid_volumes,
-#     runner.envs for SSL_CERT_FILE and NODE_EXTRA_CA_CERTS); keep it out of
-#     the workflow. See the private-CA gotcha in the guide.
+#     checkout (and uv publish) fail TLS verification. Set the Actions variable
+#     PRIVATE_CA_PEM to your CA's PEM certificate (public, not a secret); the
+#     "Trust private CA" step adds it to the container's trust store. Unset, the
+#     step is skipped. It stays in the workflow on purpose: runner-wide CA
+#     config also reaches other repos' jobs. See the private-CA gotcha in the guide.
 name: CI
 
 on:
@@ -67,6 +67,18 @@ jobs:
             rm -f "$file"
           fi
           node --version
+      # Opt-in: runs only when the PRIVATE_CA_PEM variable is set. Adds the CA
+      # to this container's store; Node actions and uv read the merged bundle.
+      - name: Trust private CA
+        if: vars.PRIVATE_CA_PEM != ''
+        env:
+          CA_PEM: ${{ vars.PRIVATE_CA_PEM }}
+        run: |
+          printf '%s\n' "$CA_PEM" > /usr/local/share/ca-certificates/private-ca.crt
+          update-ca-certificates
+          bundle=/etc/ssl/certs/ca-certificates.crt
+          echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
+          echo "NODE_EXTRA_CA_CERTS=$bundle" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7.0.1 # zizmor: ignore[unpinned-uses]
         with:
           # hatch-vcs needs tags; a shallow clone gives a 0.1.dev... version.
