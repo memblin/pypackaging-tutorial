@@ -188,9 +188,9 @@ reject. Only tags publish.
 
 ## Publishing
 
-An index has two URLs: an **upload** endpoint (`/legacy/` on PyPI) and the
-[PEP 503](https://peps.python.org/pep-0503/) **simple index** (`/simple/`) that
-installers read.
+An index has two URLs: an **upload** endpoint (`/legacy/` on PyPI) and a
+**simple index** (`/simple/`) that installers read, defined by the
+[simple repository API](https://packaging.python.org/en/latest/specifications/simple-repository-api/).
 
 | Index | Upload | Simple index |
 |---|---|---|

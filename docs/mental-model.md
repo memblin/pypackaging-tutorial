@@ -87,7 +87,7 @@ The distribution name is what you `pip install`; the import name is what you `im
 
 | | This repo | Rule |
 |---|---|---|
-| Distribution | `tkc-packdemo` | Compared after normalization: runs of `-`, `_`, `.` collapse to `-`, lowercased ([PEP 503](https://peps.python.org/pep-0503/)) |
+| Distribution | `tkc-packdemo` | Compared after normalization: runs of `-`, `_`, `.` collapse to `-`, lowercased ([names and normalization](https://packaging.python.org/en/latest/specifications/name-normalization/)) |
 | Import | `tkc_packdemo` | Must be a valid identifier, so no hyphens |
 | Wheel file | `tkc_packdemo-0.1.0-...whl` | Dashes become underscores in filenames |
 
