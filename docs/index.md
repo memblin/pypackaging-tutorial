@@ -4,19 +4,29 @@ Enough Python packaging to get started, and no more. Not an exhaustive survey: a
 
 Each concept names the standard behind it (a [PEP](https://peps.python.org/) or a [PyPA specification](https://packaging.python.org/en/latest/specifications/)), so you can check the claim yourself.
 
-## The path (about 3 hours)
+## Where to start
 
-About 3 hours; budget 3.5 if you do every exercise.
+### Core path (about an hour)
 
-| Page | Minutes |
+Enough to build, version and test this setup, and wire it into CI, in your own project.
+
+1. [The mental model](mental-model.md): the frontend, backend and installer, and the files that connect them.
+2. [The opinionated build](the-build.md): the setup to copy, table by table.
+3. [Exercises](exercises.md): Setup and exercises 1–4. Each one runs real commands on a clone.
+
+### Reference: read when you need it
+
+Each page stands alone. Open one when the situation comes up.
+
+| Page | Read it when |
 |---|---|
-| [The mental model](mental-model.md) | 15 |
-| [How we got here](history.md) | 15 |
-| [The opinionated build](the-build.md) | 60 |
-| [Layouts](layouts.md) | 45 |
-| [Alternatives](alternatives.md) | 10 |
-| [Type checkers](type-checkers.md) | 5 |
-| [Exercises](exercises.md) | 60-75 |
+| [How we got here](history.md) | You meet `setup.py`, eggs, `setup.cfg` or other older patterns. |
+| [Layouts](layouts.md) | You need a flat layout, a namespace package, or several packages in one repo. |
+| [Alternatives](alternatives.md) | Someone asks "why not Poetry / PDM / setuptools?" |
+| [Type checkers](type-checkers.md) | You want to swap mypy for ty or Pyright. |
+| [Exercises](exercises.md) 5–13 | You want hands-on practice with extras, plugins, layouts, publishing and a capstone. |
+
+Times are estimates. Doing every exercise takes a few hours.
 
 ## Prerequisites
 
