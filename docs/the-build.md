@@ -213,7 +213,6 @@ An index has two URLs: an **upload** endpoint (`/legacy/` on PyPI) and a
 |---|---|---|
 | PyPI | `https://upload.pypi.org/legacy/` | `https://pypi.org/simple/` |
 | TestPyPI | `https://test.pypi.org/legacy/` | `https://test.pypi.org/simple/` |
-| Gitea | `<server>/api/packages/<owner>/pypi` | `<server>/api/packages/<owner>/pypi/simple` |
 | [pypiron](appendix/ephemeral-pypiron.md) (local) | `http://127.0.0.1:8080/legacy/` | `http://127.0.0.1:8080/simple/` |
 
 Producer:
@@ -328,7 +327,7 @@ Commit it to `pyproject.toml` only when the project itself depends on a
 private index; a CA that only your network needs belongs in your own `uv.toml`.
 `native-tls` is the older, deprecated name for the same setting. The
 alternative, `SSL_CERT_FILE`, points uv at one PEM bundle and replaces its
-default roots; this repo's Gitea CI uses that (see the private-CA gotcha below).
+default roots.
 
 ### `fetch-depth: 0` in CI
 
@@ -368,58 +367,6 @@ workflows for *your* project are templates in `examples/`, outside the
 directories CI reads, so they never run here. `examples/workflows/release.yml`
 builds on `v*` tags and publishes to `vars.PUBLISH_URL` with stored secrets.
 
-**Gitea** reads `.gitea/workflows/` and then ignores `.github/workflows/`
-([`WORKFLOW_DIRS`](https://docs.gitea.com/administration/config-cheat-sheet));
-GitHub ignores `.gitea/`. The Gitea template
-(`examples/gitea-workflows/release.yml`) publishes to the Gitea registry with a
-PAT. One-time setup in your project:
-
-1. Create a PAT with the `write:package` scope.
-2. Store it as the repo secret `GITEA_PACKAGES_TOKEN`.
-3. Store the PAT owner's username as the repo variable `GITEA_PACKAGES_USER`.
-
-!!! warning "Gotcha: Gitea behind a private CA"
-    Job containers trust only public CAs, so checkout fails with
-    `SSL certificate verification failed: certificate signer not trusted`.
-    Fix it in the workflow, not the runner. Runners are often shared, and
-    runner-wide settings (`runner.envs`, `container.options`) reach every
-    repo's jobs, including host-mode jobs on other distros. A CA path that
-    exists in a Debian container but not on a RHEL-family host breaks them.
-
-    Store the CA's PEM certificate (public, not a secret) as the Actions
-    variable `PRIVATE_CA_PEM`. This repo's Gitea workflows then run this step
-    after the bootstrap and before checkout:
-
-    ```yaml
-    - name: Trust private CA
-      if: vars.PRIVATE_CA_PEM != ''
-      env:
-        CA_PEM: ${{ vars.PRIVATE_CA_PEM }}
-      run: |
-        # Web forms mangle newlines (CRLF, one line, literal \n), so rebuild
-        # the PEM from its base64 body. One certificate per variable.
-        case "$CA_PEM" in *"BEGIN CERTIFICATE"*) ;; *)
-          echo "::error::PRIVATE_CA_PEM is not a PEM certificate"; exit 1;; esac
-        body=$(printf '%s' "$CA_PEM" | sed -e 's/\\n/ /g' \
-          -e 's/-----[A-Z ]*CERTIFICATE-----//g' | tr -d ' \r\n\t')
-        crt=/usr/local/share/ca-certificates/private-ca.crt
-        { echo '-----BEGIN CERTIFICATE-----'; printf '%s\n' "$body" | fold -w 64
-          echo '-----END CERTIFICATE-----'; } > "$crt"
-        openssl x509 -in "$crt" -noout -subject -enddate
-        update-ca-certificates
-        bundle=/etc/ssl/certs/ca-certificates.crt
-        echo "SSL_CERT_FILE=$bundle" >> "$GITHUB_ENV"
-        echo "NODE_EXTRA_CA_CERTS=$bundle" >> "$GITHUB_ENV"
-    ```
-
-    `update-ca-certificates` covers git. uv ships its own roots, so it needs
-    `SSL_CERT_FILE`, and Node-based actions need `NODE_EXTRA_CA_CERTS`. Values
-    written to `$GITHUB_ENV` apply from the next step on. The paths are
-    Debian's, matching the job image; adjust them if you change the image.
-    Paste the certificate as is: the step rebuilds it whatever happens to the
-    line endings, and prints its subject and expiry in the job log. Without
-    the variable, the step is skipped.
-
 ### pre-commit
 
 Optional, not used here. [pre-commit](https://pre-commit.com/) runs ruff and
@@ -432,7 +379,7 @@ friends before each commit; CI stays the gate.
    config from this repo's `pyproject.toml`; set `dynamic = ["version"]`, the
    `version-file` path, the wheel `packages`, and gitignore `_version.py`.
 3. `uv add --dev pytest pytest-cov ruff ty`.
-4. Copy `.github/workflows/ci.yml` (or `.gitea/workflows/ci.yml`). To publish on
+4. Copy `.github/workflows/ci.yml`. To publish on
    tags, add the matching release template from `examples/` and set its
    variables and secrets.
 5. `git tag -a v0.1.0 -m v0.1.0 && rm -rf dist && uv build`, and check the
