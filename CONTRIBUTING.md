@@ -74,13 +74,38 @@ uv run --isolated --no-project --with dist/*.whl --with pytest pytest
 
 ## 8. Maintaining the variant branches
 
-After a change lands on `main`, update each variant:
+After a change lands on `main` (and is pushed), forward-merge `main` into every variant so the guide and shared files stay identical everywhere.
+
+Do it in a throwaway worktree. Your main checkout is left alone, and the `git clean` below can't touch your local, gitignored files there.
 
 ```sh
-git switch <branch> && git merge main
+git fetch origin
+git worktree add ../variants --detach origin/main && cd ../variants
+for b in layout/flat layout/namespace layout/workspace contrast/uv-build-static; do
+  git switch -C "$b" "origin/$b" && git merge --no-ff main -m "Merge main into $b" || break
+  git clean -fdx   # drop the previous branch's leftover build output (scratch worktree only)
+  # Now run section 6's checks. On layout/workspace, build with
+  # `uv build --all-packages` and test each wheel by its own glob.
+done
 ```
 
-Merge, not rebase: these branches are public and readers have them checked out. Re-run the checks, then confirm `git diff main..<branch>` still shows only that variant's change.
+Merge, not rebase or cherry-pick: these branches are public and readers have them checked out, so their history must only move forward.
+
+Before pushing each branch:
+
+- **Clean between branches.** Branches move the package (`src/tkc_packdemo/`, `tkc_packdemo/`, `src/tkc/packdemo/`, `packages/*/src/...`). Each layout's generated `_version.py` and `dist/` stay behind as untracked files when you switch. They then fail `ruff format --check` or get picked up by `dist/*.whl` on the next branch. `git clean -fdx` deletes every untracked and ignored file, including `.venv/`. That's why it runs only in the scratch worktree.
+- **Docs stay identical.** `git diff --quiet main <branch> -- docs zensical.toml` must exit 0. A variant only edits `docs/` when the guide change is about that variant.
+- **The lesson diff is unchanged.** `git diff main..<branch> --stat` shows only that variant's files, as before the merge.
+- **Conflicts.** Resolve each conflict in favor of the variant's own change (its layout, backend or workspace files). Take `main`'s side for everything else.
+
+Then push all of them at once:
+
+```sh
+git push origin layout/flat layout/namespace layout/workspace contrast/uv-build-static
+cd - && git worktree remove --force ../variants
+```
+
+Worktrees share branch refs, so after this your main checkout's local variant branches already match the pushed ones. `git switch -C` resets each local variant branch to `origin` first. Push any unpushed work on a variant branch before you start, or `-C` will discard it.
 
 ## 9. Before the first push
 
