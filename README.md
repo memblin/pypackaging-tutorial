@@ -1,6 +1,6 @@
 # Python Packaging: Then and Now
 
-> You are on `contrast/uv-build-static`: uv's own `uv_build` backend with a static version. Compare with `git diff main..contrast/uv-build-static`.
+> You are on `contrast/uv-build-static`: uv's own `uv_build` backend with a static version. Compare with `git diff origin/main..HEAD`.
 
 Enough Python packaging to get started, and no more. This is not an exhaustive
 survey. It's a short history of the patterns you'll still meet in the wild, plus a
